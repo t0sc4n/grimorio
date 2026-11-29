@@ -37,9 +37,9 @@ async function rotateToken() {
 
 # codice nella pagina -> app.js
 m = re.search(r'<script>\n(.*?)</script>', s, re.S)
-open(os.path.join(pub, "app.js"), "w", encoding="utf-8").write("// Grimorio — interfaccia di gioco (versione online)\n" + m.group(1))
+open(os.path.join(pub, "app.js"), "w", encoding="utf-8", newline="\n").write("// Grimorio — interfaccia di gioco (versione online)\n" + m.group(1))
 s = s[:m.start()] + '<script src="/app.js"></script>' + s[m.end():]
 s = s.replace('<script src="engine.js"></script>', '<script src="/engine.js"></script>')
 assert "<script>" not in s
-open(p, "w", encoding="utf-8").write(s)
+open(p, "w", encoding="utf-8", newline="\n").write(s)
 print("ok")

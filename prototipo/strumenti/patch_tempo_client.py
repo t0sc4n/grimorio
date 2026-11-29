@@ -41,5 +41,5 @@ rep('''    h("li", { text: "Le parole d'attacco e neutre perdono 1 di Stabilità
 rep('''    h("li", { text: "Le parole non lanciate fanno da ponte o da ostacolo e perdono 1 di Stabilità a ogni tuo turno. Alchimia: invece di scrivere scarti le lettere che vuoi e peschi fino a tornare a 7." }),''',
     '''    h("li", { text: "Le parole non lanciate fanno da ponte o da ostacolo e perdono 1 di Stabilità a ogni tuo turno. Alchimia: invece di scrivere scarti le lettere che vuoi e peschi fino a tornare a 7." }),
     h("li", { text: "A distanza hai 48 ore per ogni turno: allo scadere il turno passa da solo. Chi lo lascia scadere 2 volte di fila perde la partita." }),''')
-open(p, "w", encoding="utf-8").write(s)
+open(p, "w", encoding="utf-8", newline="\n").write(s)
 print("ok")

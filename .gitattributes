@@ -1,0 +1,10 @@
+# Fine riga LF per tutti i file di testo, anche su Windows con core.autocrlf=true:
+# gli script di patch cercano i testi con "\n" e online/*.sh e online/deploy/* devono restare LF sulla VPS.
+* text=auto eol=lf
+
+# file binari: mai convertiti
+*.gz binary
+*.woff2 binary
+*.png binary
+*.ico binary
+*.db binary

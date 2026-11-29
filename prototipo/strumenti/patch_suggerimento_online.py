@@ -6,7 +6,7 @@ def patch(fn, pairs):
     p = os.path.join(d, fn); s = open(p, encoding="utf-8").read()
     for a, b in pairs:
         assert s.count(a) == 1, (fn, a[:90], s.count(a)); s = s.replace(a, b)
-    open(p, "w", encoding="utf-8").write(s)
+    open(p, "w", encoding="utf-8", newline="\n").write(s)
 
 # --- client: chiede al server ---
 p = os.path.join(d, "public", "app.js"); s = open(p, encoding="utf-8").read()
@@ -34,7 +34,7 @@ async function askHint() {
 }
 ''' + apply_src + s[k:]
 assert "new Worker" not in s
-open(p, "w", encoding="utf-8").write(s)
+open(p, "w", encoding="utf-8", newline="\n").write(s)
 
 # --- server (solo se non è già stato fatto) ---
 if 'parts[2] === "suggest"' not in open(os.path.join(d, "server.js"), encoding="utf-8").read(): patch("server.js", [
