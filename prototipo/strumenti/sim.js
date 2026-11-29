@@ -24,10 +24,12 @@ if (LINGUA === "it") for (const el of Object.keys(G.LESSICO)) for (const w of G.
 // frequenza delle lettere nel dizionario (per la Trasformazione)
 const FREQ = {}; for (const it of WL) for (const ch in it.cnt) FREQ[ch] = (FREQ[ch] || 0) + 1;
 function genMoves(s, p) {
+  const par = LIVELLI ? parametri(livelloDi(p)) : null;
   const hand = {}; for (const l of s.hands[p]) hand[l] = (hand[l] || 0) + 1;
   const board = {}; for (const k in s.tiles) { const l = s.tiles[k].l; board[l] = (board[l] || 0) + 1; }
   const cands = [];
   for (const it of WL) {
+    if (par && (it.w.length > par.maxLen || hashParola(it.w) >= par.vocab)) continue;
     let def = 0, ok = true;
     for (const ch in it.cnt) {
       const need = it.cnt[ch] - (hand[ch] || 0);
@@ -81,14 +83,27 @@ function evalState(s, p) {
 }
 
 let STATS = { valid: 0, turns: 0, noMove: 0 };
+// livelli dei giocatori: SIM_LIVELLI="normale,facile" = il primo livello gioca col Blu nelle partite pari e col Rosso nelle dispari
+const LIVELLI = process.env.SIM_LIVELLI ? process.env.SIM_LIVELLI.split(",") : null;
+let G_IDX = 0;
+const livelloDi = p => !LIVELLI ? "normale" : LIVELLI[(p === "A" ? 0 : 1) ^ (G_IDX % 2)];
+// parametri di un livello: vocabolario (frazione di parole conosciute), lunghezza massima, imprecisione nella scelta
+function parametri(liv) {
+  const m = /^v([\d.]+)\/l(\d+)\/n([\d.]+)$/.exec(liv || "");
+  return m ? { vocab: +m[1], maxLen: +m[2], noise: +m[3] } : null;
+}
+// una parola è "conosciuta" se il suo hash cade sotto la soglia: lo stesso vocabolario in tutte le partite
+function hashParola(w) { let h = 2166136261; for (let i = 0; i < w.length; i++) { h ^= w.charCodeAt(i); h = Math.imul(h, 16777619); } return (h >>> 0) / 4294967296; }
 function aiTurn(s, p) {
+  const facile = livelloDi(p) === "facile", scelte = [];
   // prima si tengono solo le mosse valide, poi (se sono tante) se ne valuta un campione
   let moves = [];
   for (const pl of genMoves(s, p)) { const v = G.validate(s, p, pl, {}); if (v.ok) moves.push([pl, v]); }
   STATS.valid += moves.length; STATS.turns++; if (!moves.length) STATS.noMove++;
   const nAtk = moves.filter(m => m[1].launches && m[1].launches.length).length; // mosse da cui si potrebbe lanciare
   STATS.nAtk = nAtk; STATS.nValid = moves.length;
-  if (moves.length > 400) { for (let i = moves.length - 1; i > 0; i--) { const j = Math.floor(rng() * (i + 1)); [moves[i], moves[j]] = [moves[j], moves[i]]; } moves = moves.slice(0, 400); }
+  const cap = facile ? 60 : 400;  // come il livello facile del gioco: valuta meno mosse
+  if (moves.length > cap) { for (let i = moves.length - 1; i > 0; i--) { const j = Math.floor(rng() * (i + 1)); [moves[i], moves[j]] = [moves[j], moves[i]]; } moves = moves.slice(0, cap); }
   let best = null, bestV = -Infinity;
   for (const [pl, v] of moves) {
     const opts = [{}];
@@ -107,10 +122,13 @@ function aiTurn(s, p) {
     if (fv.ok && fv.targets.some(id => s.words[id].o !== p)) opts.push({ falo: true });
     for (const o of opts) {
       const r = G.play(s, p, pl, o, rng); if (!r.ok) continue;
-      const val = evalState(r.state, p) + rng() * 0.5;
+      const pz = LIVELLI ? parametri(livelloDi(p)) : null;
+      const val = evalState(r.state, p) + rng() * (pz ? pz.noise : 0.5);
       if (val > bestV) { bestV = val; best = r; }
+      if (facile) scelte.push([val, r]);
     }
   }
+  if (facile && scelte.length > 1) { scelte.sort((x, y) => y[0] - x[0]); const k = scelte[Math.floor(rng() * Math.min(4, scelte.length))]; best = k[1]; bestV = k[0]; }
   // Trasformazione (se attiva): al posto della mossa trasforma la lettera più pesante nella lettera permessa più frequente
   // nel dizionario (una vocale se in mano ce ne sono meno di 2). Viene scelta se in mano ci sono almeno 2 lettere pesanti, o se la mossa migliore guadagna meno di 3.
   if (G.CFG.trasformazione) {
@@ -134,6 +152,7 @@ function aiTurn(s, p) {
 
 const all = [];
 for (let g = 0; g < N; g++) {
+  G_IDX = g;
   let s = G.newGame(rng);
   const st = { winner: null, moves: 0, dmg: { A: 0, B: 0 }, dmgByZone: { casa: 0, centro: 0, invasione: 0 }, attacks: 0, attacksHit: 0, absorbedStops: 0, disintegrated: 0, falo: 0, storms: 0, crolli: 0, defenses: 0, alchimia: 0, passa: 0, bridgeTurn: { A: null, B: null }, faded: 0, scores: [], words: [] };
   const t0 = Date.now(); STATS = { valid: 0, turns: 0, noMove: 0 };
@@ -156,6 +175,7 @@ for (let g = 0; g < N; g++) {
       if (rep.type === "attacco") {
         if (rep.consumed && G.bridgeActive(prevS, p) && !G.bridgeActive(s, p)) st.ponteRotto = (st.ponteRotto || 0) + 1;
         st.attacks++; st.scores.push(rep.score);
+        if (rep.furia) { st.furiaN = (st.furiaN || 0) + 1; st.furiaTot = (st.furiaTot || 0) + rep.furia; } // bonus della Furia
         const lr = G.parse(rep.launch)[0], z = G.zoneOf(lr);
         // profondità del lancio nel Sanctum nemico: 0 = bordo esterno, 2 = riga d'ingresso
         const depth = p === "A" ? G.ROWS - 1 - lr : lr;
@@ -183,6 +203,7 @@ for (let g = 0; g < N; g++) {
     for (const q of ["A", "B"]) if (st.bridgeTurn[q] === null && G.bridgeActive(s, q)) st.bridgeTurn[q] = s.moveNo;
   }
   console.log(`   turni senza nessuna mossa valida: ${STATS.noMove}/${STATS.turns} | mosse valide medie per turno: ${(STATS.valid / STATS.turns).toFixed(0)} | tessere sul campo a fine partita: ${Object.keys(s.tiles).length}/90 | sacca ${s.bag.length} | mani ${s.hands.A.join("")} ${s.hands.B.join("")}`);
+  if (LIVELLI) st.livelli = { A: livelloDi("A"), B: livelloDi("B") };
   st.winner = s.winner || "pareggio"; st.hp = s.hp; st.sec = ((Date.now() - t0) / 1000).toFixed(1);
   all.push(st);
   fs.writeFileSync(dir + "/../" + OUT, JSON.stringify(all, null, 1)); // salvataggio dopo ogni partita: un'interruzione non fa perdere tutto

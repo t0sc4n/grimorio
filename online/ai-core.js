@@ -7,6 +7,11 @@ function createAI(G, dict) {
   const lineEnd = i => (i + 1 < N ? OFFS[i + 1] - 1 : TEXT.length);
 
   // parole componibili con la mano più al massimo 2 lettere già sul campo
+  // Livelli del computer (tarati con le simulazioni del 29/11/2026, regole s3: contro il normale il facile vince il 19%, il medio il 34%):
+  // vocab = frazione di parole che conosce (sempre le stesse), maxLen = parola più lunga che vede, noise = imprecisione nella scelta.
+  const LIVELLI_AI = { facile: { vocab: 0.35, maxLen: 7, noise: 2.5 }, medio: { vocab: 0.5, maxLen: 9, noise: 2 } };
+  function hashParola(w) { let h = 2166136261; for (let i = 0; i < w.length; i++) { h ^= w.charCodeAt(i); h = Math.imul(h, 16777619); } return (h >>> 0) / 4294967296; }
+  let PAR = null; // parametri del livello della mossa in corso (null = normale)
   function candidates(s, p) {
     const hand = new Int16Array(26), board = new Int16Array(26), used = new Int16Array(26);
     for (const l of s.hands[p]) hand[l.charCodeAt(0) - 65]++;
@@ -14,7 +19,7 @@ function createAI(G, dict) {
     const out = new Set();
     for (let i = 0; i < N; i++) {
       const a = OFFS[i], b = lineEnd(i), len = b - a;
-      if (len < 2 || len > 9) continue;
+      if (len < 2 || len > 9 || (PAR && len > PAR.maxLen)) continue;
       let def = 0, ok = true, j = a;
       for (; j < b; j++) {
         const c = TEXT.charCodeAt(j) - 65;
@@ -22,7 +27,7 @@ function createAI(G, dict) {
         if (used[c] > hand[c] && (used[c] - hand[c] > board[c] || ++def > 2)) { ok = false; j++; break; }
       }
       for (let x = a; x < j; x++) used[TEXT.charCodeAt(x) - 65] = 0;
-      if (ok) out.add(TEXT.slice(a, b));
+      if (ok) { const w = TEXT.slice(a, b); if (!PAR || hashParola(w) < PAR.vocab) out.add(w); }
     }
     if (G.CFG.lingua === "it") for (const el in G.LESSICO) for (const w of G.LESSICO[el].split(" ")) {
       const cnt = new Int16Array(26); let def = 0, ok = true;
@@ -105,7 +110,8 @@ function createAI(G, dict) {
   function choose(s, p, level) {
     let moves = [];
     for (const pl of genMoves(s, p)) { const v = G.validate(s, p, pl, {}); if (v.ok) moves.push([pl, v]); }
-    const cap = level === "facile" ? 60 : 300;
+    PAR = LIVELLI_AI[level] || null;
+    const cap = 300;
     if (moves.length > cap) moves = shuffle(moves).slice(0, cap);
     const scored = [];
     for (const [pl, v] of moves) {
@@ -125,7 +131,7 @@ function createAI(G, dict) {
       if (fv.ok && fv.targets.some(id => s.words[id].o !== p)) opts.push({ falo: true });
       for (const o of opts) {
         const r = G.play(s, p, pl, o, Math.random); if (!r.ok) continue;
-        scored.push({ val: evalState(r.state, p) + Math.random() * 0.5, placed: pl, opts: o });
+        scored.push({ val: evalState(r.state, p) + Math.random() * (PAR ? PAR.noise : 0.5), placed: pl, opts: o });
       }
     }
     // Trasformazione al posto della mossa: con almeno 2 lettere pesanti, o se la mossa migliore guadagna meno di 3
@@ -140,7 +146,7 @@ function createAI(G, dict) {
       return { kind: "pass" };
     }
     scored.sort((a, b) => b.val - a.val);
-    const pick = level === "facile" ? scored[Math.floor(Math.random() * Math.min(4, scored.length))] : scored[0];
+    const pick = scored[0];
     return { kind: "play", placed: pick.placed, opts: pick.opts };
   }
 

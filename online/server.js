@@ -153,7 +153,8 @@ const SRV_EN = {
   "Mago Blu": "Blue Wizard",
   "Mago Rosso": "Red Wizard",
   "Automa": "Automaton",
-  "Automa (facile)": "Automaton (easy)"
+  "Automa (facile)": "Automaton (easy)",
+  "Automa (medio)": "Automaton (medium)"
 };
 function trS(msg, l, a) {
   let x = l === "en" && SRV_EN[msg] !== undefined ? SRV_EN[msg] : msg;
@@ -210,7 +211,7 @@ function pushTo(pid, payload) {
 }
 function nameOf(s, p, l) {
   const x = s.seats[p];
-  if (x && x.cpu) return trS(x.livello === "facile" ? "Automa (facile)" : "Automa", l);
+  if (x && x.cpu) return trS(x.livello === "facile" ? "Automa (facile)" : x.livello === "medio" ? "Automa (medio)" : "Automa", l);
   return (x && x.nome) || trS(p === "A" ? "Mago Blu" : "Mago Rosso", l);
 }
 function notifyAfterMove(id, s) {
@@ -454,21 +455,21 @@ async function api(req, res, parts) {
     }
     if (parts.length === 1 && method === "POST") {
       const p = needMe(), body = await readBody(req);
-      const cpu = body.vs === "facile" || body.vs === "normale";
+      const cpu = body.vs === "facile" || body.vs === "medio" || body.vs === "normale";
       const active = Q.activeOf.all(p.id, p.id, p.id).map(r => JSON.parse(r.state));
       if (active.length >= LIMITS.activeGamesPerPlayer) throw fail(429, "Hai già {n} partite in corso: finiscine o abbandonane qualcuna.", { n: active.length });
       if (cpu && active.filter(s => s.seats.B && s.seats.B.cpu).length >= LIMITS.activeCpuGamesPerPlayer) throw fail(429, "Hai già {n} partite in corso contro il computer.", { n: LIMITS.activeCpuGamesPerPlayer });
       if (!hit("games:" + p.id, LIMITS.gamesPerPlayerPerHour, 3600e3)) throw fail(429, "Hai creato molte partite nell'ultima ora: riprova più tardi.");
-      // dizionari: uno o più tra quelli noti (le richieste di prima mandano "lingua"); regole: s2 (semplificate, predefinite
-      // dal 28/11/2026; chi chiede ancora "s1" le riceve) oppure v5f (classiche, con lessico: solo con il solo dizionario italiano)
+      // dizionari: uno o più tra quelli noti (le richieste di prima mandano "lingua"); regole: s3 (semplificate, predefinite
+      // dal 29/11/2026; chi chiede ancora "s1" o "s2" le riceve) oppure v5f (classiche, con lessico: solo con il solo dizionario italiano)
       const dizionari = G.dizionariDi({ dizionari: Array.isArray(body.dizionari) ? body.dizionari.slice(0, 8).map(String) : [body.lingua] });
-      const regole = dizionari.join() === "it" && body.regole === "v5f" ? "v5f" : "s2";
-      const pvOk = regole === "s2" ? [25, 30, 35, 40] : [20, 25, 30], pvDef = regole === "s2" ? (dizionari.length > 1 ? PV_MISTE : 30) : 30;
+      const regole = dizionari.join() === "it" && body.regole === "v5f" ? "v5f" : "s3";
+      const pvOk = regole === "s3" ? [25, 30, 35, 40] : [20, 25, 30], pvDef = regole === "s3" ? (dizionari.length > 1 ? PV_MISTE : 30) : 30;
       const hp = pvOk.includes(+body.hp) ? +body.hp : pvDef;
       G.applyCfg(Object.assign({}, G.PRESETS[regole], { hp, dizionari }));
       const s = G.newGame(rng);
       s.seats.A = { tok: p.id, nome: p.name };
-      if (cpu) s.seats.B = { tok: "cpu", nome: "Automa" + (body.vs === "facile" ? " (facile)" : ""), cpu: true, livello: body.vs };
+      if (cpu) s.seats.B = { tok: "cpu", nome: "Automa" + (body.vs === "facile" || body.vs === "medio" ? " (" + body.vs + ")" : ""), cpu: true, livello: body.vs };
       else if (body.both) s.seats.B = { tok: p.id, nome: p.name + " (rosso)" };
       const id = rid(10), now = Date.now();
       Q.addGame.run(id, JSON.stringify(s), p.id, s.seats.B && !s.seats.B.cpu ? s.seats.B.tok : null, now, now);

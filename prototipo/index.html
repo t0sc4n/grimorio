@@ -203,7 +203,7 @@ input[type=text], select {
 .legend span::before { content: ""; display: inline-block; width: 9px; height: 9px; border-radius: 2px; margin-right: 4px; vertical-align: -1px; background: var(--c); border: 1px solid var(--b, var(--line)); box-sizing: border-box; }
 
 .preview { min-height: 20px; text-align: center; font-weight: 700; font-size: 15px; }
-.preview.err { color: var(--rosso); font-weight: 500; }
+.preview.err { color: var(--rosso); font-weight: 500; white-space: pre-line; }
 .preview .tipo { color: var(--muted); font-weight: 500; }
 .hand {
   display: flex; gap: 6px; flex-wrap: nowrap; justify-content: center; align-items: center;
@@ -327,18 +327,19 @@ button.dz-w:focus-visible { outline: 2px solid var(--oro); outline-offset: 2px; 
 <script>
 "use strict";
 const G = window.Grimorio;
-const VER = "v22";
+const VER = "v25";
 document.getElementById("ver").textContent = VER;
 const BASE = G.PRESETS.v5f; // v5e + lettura dal lato (campo girato per ciascun giocatore)
 // regole da mostrare: quelle della partita aperta, altrimenti quelle scelte nel menu tr("Regole")
 function regoleAttive() {
   if (S() && S().cfg) return S().cfg;
-  const sel = document.getElementById("regole"), c = ((sel && REGOLE[sel.value]) || REGOLE.s2).cfg;
+  const sel = document.getElementById("regole"), c = ((sel && REGOLE[sel.value]) || REGOLE.s3).cfg;
   const d = dizScelti();
   return d.join() !== "it" ? Object.assign({}, c, { dizionari: d }) : c;
 }
-// s2 (dal 28/11/2026): semplificate con consacrazione sul bordo e Trasformazione; con più dizionari si parte da 35 PV
-const REGOLE = { s2: { cfg: G.PRESETS.s2, nome: "Semplificate (s2)", pv: [25, 30, 35, 40], def: 30, defMiste: 35 }, v5f: { cfg: G.PRESETS.v5f, nome: "Classiche (con lessico)", pv: [20, 25, 30], def: 30 } };
+// s3 (dal 29/11/2026): come s2 (consacrazione sul bordo, Trasformazione), ma l'attacco parte dal proprio ponte e il Falò brucia solo gli Scudi;
+// con più dizionari si parte da 35 PV
+const REGOLE = { s3: { cfg: G.PRESETS.s3, nome: "Semplificate (s3)", pv: [25, 30, 35, 40], def: 30, defMiste: 35 }, v5f: { cfg: G.PRESETS.v5f, nome: "Classiche (con lessico)", pv: [20, 25, 30], def: 30 } };
 const NOMI = { A: "Mago Blu", B: "Mago Rosso" };
 const EL = { fuoco: "Fuoco", gelo: "Gelo", acqua: "Acqua", terra: "Terra" };
 
@@ -570,6 +571,7 @@ const EN = {
   "{n} PV": "{n} HP",
   "Un'altra persona (a distanza)": "Another person (remote)",
   "Il computer, livello facile": "The computer, easy level",
+  "Il computer, livello medio": "The computer, medium level",
   "Il computer, livello normale": "The computer, normal level",
   "Duelli di parole tra due maghi. Scrivi incantesimi nel tuo Sanctum, costruisci un ponte fino al Passo Arcano e invadi il Sanctum nemico.": "Word duels between two wizards. Write spells in your Sanctum, build a bridge to the Arcane Pass and invade the enemy Sanctum.",
   "Puoi guardare le partite ma non giocare: chiedi al proprietario di invitarti come Editor.": "You can watch the games but not play: ask the owner to invite you as an Editor.",
@@ -608,6 +610,7 @@ const EN = {
   "Mago Rosso": "Red Wizard",
   "Automa": "Automaton",
   "Automa (facile)": "Automaton (easy)",
+  "Automa (medio)": "Automaton (medium)",
   "Non hai il permesso di salvare: chiedi al proprietario di invitarti come Editor.": "You don't have permission to save: ask the owner to invite you as an Editor.",
   "Lo spazio delle partite è pieno: elimina qualche partita finita.": "The game storage is full: delete some finished games.",
   "Salvataggio non riuscito. Riprova tra poco.": "Saving failed. Try again shortly.",
@@ -782,6 +785,12 @@ const EN = {
   "Conferma": "Confirm",
   "Mescola": "Shuffle",
   "Alchimia": "Alchemy",
+  "Semplificate (s3)": "Simplified (s3)",
+  "Regole in breve (s3)": "Rules at a glance (s3)",
+  "Collegamento Magico: una catena di parole dal tuo Sanctum fino a una parola tutta nella Terra di Mezzo che tocca il Passo Arcano (la riga dorata). Con il Collegamento attivo puoi entrare nel Sanctum nemico con una parola collegata al tuo ponte e agganciata a una parola dell'avversario.": "Magic Link: a chain of words from your Sanctum to a word entirely in the Midlands that touches the Arcane Pass (the golden row). With the Link active you can enter the enemy Sanctum with a word connected to your bridge and hooked onto one of your opponent's words.",
+  "Grande Falò: allunga o incrocia uno Scudo dell'avversario (una sua difesa consacrata) e brucialo, qualunque sia la sua resistenza; una volta ogni {n} turni. Le altre parole non si possono bruciare.": "Great Bonfire: extend or cross one of your opponent's Shields (a consecrated defence) and burn it, whatever its resistance; once every {n} turns. Other words cannot be burned.",
+  "Hai il Ponte attivo: scrivi una parola collegata al tuo ponte che si agganci a una parola nemica nel suo Sanctum ({d}), poi premi «Attacca» per lanciare i suoi punti in danni!": "Your Bridge is active: write a word connected to your bridge that hooks onto an enemy word in their Sanctum ({d}), then press “Attack” to turn its points into damage!",
+  "Hai il Ponte attivo e parole nemiche nel Sanctum ({d}): agganciati lì partendo dal tuo ponte e premi «Attacca», oppure brucia uno Scudo con «Falò».": "Your Bridge is active and there are enemy words in their Sanctum ({d}): hook onto them from your bridge and press “Attack”, or burn a Shield with “Bonfire”.",
   "Semplificate (s2)": "Simplified (s2)",
   "Regole in breve (s2)": "Rules at a glance (s2)",
   "Trasforma": "Transform",
@@ -1038,7 +1047,7 @@ function topSeat() { return flipped() ? G.enemy(viewSeat()) : "A"; }
 function seatName(s, p) {
   const x = s.seats[p];
   if (!x || !x.nome || x.nome === NOMI[p]) return tr(NOMI[p]);
-  if (x.cpu) return tr(x.livello === "facile" ? tr("Automa (facile)") : "Automa");
+  if (x.cpu) return tr(x.livello === "facile" ? tr("Automa (facile)") : x.livello === "medio" ? tr("Automa (medio)") : "Automa");
   return x.nome;
 }
 function myTurn() { const s = S(); return !!s && !s.winner && mySeat() === s.turn && !!s.seats[G.enemy(s.turn)]; }
@@ -1060,7 +1069,7 @@ function renderLobby() {
   const dzNota = h("p", { class: "note" });
   const fillReg = () => {
     const soloIt = dizSel().join() === "it";
-    fill(reg, ...(soloIt ? Object.keys(REGOLE) : ["s2"]).map(k => h("option", { value: k, text: tr(REGOLE[k].nome) }))); fillHp(reg.value);
+    fill(reg, ...(soloIt ? Object.keys(REGOLE) : ["s3"]).map(k => h("option", { value: k, text: tr(REGOLE[k].nome) }))); fillHp(reg.value);
     dzNota.textContent = dizSel().length > 1 ? tr("Una parola vale se è in almeno uno dei dizionari scelti. Con più dizionari la Sacca è mista: 26 lettere.") : soloIt ? "" : tr("Con le parole inglesi ci sono solo le regole semplificate.");
   };
   dzBox.forEach(x => x.addEventListener("change", () => { if (!dizSel().length) x.checked = true; store.set("grimorio-lingua-parole", dizSel()); fillReg(); usaDiz(dizSel()); }));
@@ -1069,6 +1078,7 @@ function renderLobby() {
   const vs = h("select", { id: "avversario", onchange: e => { both.disabled = e.target.value !== "persona"; if (both.disabled) both.checked = false; } },
     h("option", { value: "persona", text: tr("Un'altra persona (a distanza)") }),
     h("option", { value: "facile", text: tr("Il computer, livello facile") }),
+    h("option", { value: "medio", text: tr("Il computer, livello medio") }),
     h("option", { value: "normale", text: tr("Il computer, livello normale"), selected: true }));
   both.disabled = true;
   const canCreate = conn === "ok" || conn === "locale";
@@ -1122,11 +1132,11 @@ function gameItem(id, d) {
 async function createGame(hp, both, vs, regole, dizionari) {
   const nome = myName();
   dizionari = G.dizionariDi({ dizionari });
-  if (dizionari.join() !== "it") regole = "s2";
+  if (dizionari.join() !== "it") regole = "s3";
   G.applyCfg(Object.assign({}, (REGOLE[regole] || REGOLE.v5f).cfg, { hp, dizionari }));
   const s = G.newGame();
   s.seats.A = { tok: MYID, nome: nome || NOMI.A };
-  if (vs && vs !== "persona") s.seats.B = { tok: "cpu", nome: "Automa" + (vs === "facile" ? " (facile)" : ""), cpu: true, livello: vs };
+  if (vs && vs !== "persona") s.seats.B = { tok: "cpu", nome: "Automa" + (vs === "facile" || vs === "medio" ? " (" + vs + ")" : ""), cpu: true, livello: vs };
   else if (both) s.seats.B = { tok: MYID, nome: (nome ? nome + " (rosso)" : NOMI.B) };
   const id = "p" + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
   const data = { s, created: Date.now(), updated: Date.now() };
@@ -1686,14 +1696,14 @@ WIDE.addEventListener("change", () => render());
 function showRules() {
   const c = regoleAttive();
   const scrivi = tr("A turno scrivi una parola in {l} sulla griglia, come a Scarabeo: tutte le parole che si formano devono essere valide. Al primo turno scrivi solo nel tuo Sanctum.", { l: nomiDiz(c) }) + (G.dizionariDi(c).length > 1 ? tr(" Con più dizionari vale una parola di uno qualsiasi, e la Sacca è mista: 26 lettere, con quantità e valori nella media delle lingue scelte.") : "");
-  if (c.attaccoLibero) return sheet(c.trasformazione ? tr("Regole in breve (s2)") : tr("Regole in breve (s1)"), [h("ul", null,
+  if (c.attaccoLibero) return sheet(c.aggancioLibero === "ponteE" ? tr("Regole in breve (s3)") : c.trasformazione ? tr("Regole in breve (s2)") : tr("Regole in breve (s1)"), [h("ul", null,
     h("li", { text: tr("Ognuno vede il proprio Sanctum in basso. Le parole verticali si leggono dall'alto in basso dal lato di chi le ha scritte.") }),
     h("li", { text: tr(scrivi) }),
-    h("li", { text: tr("Collegamento Magico: una catena di parole dal tuo Sanctum fino a una parola tutta nella Terra di Mezzo che tocca il Passo Arcano (la riga dorata). Con il Collegamento attivo puoi entrare nel Sanctum nemico, agganciandoti a una sua parola.") }),
+    h("li", { text: c.aggancioLibero === "ponteE" ? tr("Collegamento Magico: una catena di parole dal tuo Sanctum fino a una parola tutta nella Terra di Mezzo che tocca il Passo Arcano (la riga dorata). Con il Collegamento attivo puoi entrare nel Sanctum nemico con una parola collegata al tuo ponte e agganciata a una parola dell'avversario.") : tr("Collegamento Magico: una catena di parole dal tuo Sanctum fino a una parola tutta nella Terra di Mezzo che tocca il Passo Arcano (la riga dorata). Con il Collegamento attivo puoi entrare nel Sanctum nemico, agganciandoti a una sua parola.") }),
     h("li", { text: tr("Attacco: qualsiasi parola che ha una lettera nel Sanctum nemico può essere lanciata (tocca «Attacca»). La potenza è il punteggio della parola; l'incantesimo corre verso il bordo del Sanctum nemico e perde 1 per casella e 1 in più per ogni lettera. Dopo il lancio la parola si consuma: sparisce, tranne le lettere che reggono altre parole.") }),
     h("li", { text: c.consacraBordo ? tr("Difesa: consacra una parola scritta tutta sulla riga del bordo del tuo Sanctum, la più lontana dal centro (tocca «Consacra»). La sua resistenza è pari al suo punteggio, massimo {m} attive, e perde 1 a ogni tuo turno.", { m: c.maxConsacrate || 2 }) : tr("Difesa: consacra una parola scritta tutta nel tuo Sanctum (tocca «Consacra»). La sua resistenza è {r} il punteggio, massimo {m} attive, e perde 1 a ogni tuo turno.", { r: c.consacrazione >= 1 ? tr("{n} volte", { n: c.consacrazione }) : tr("metà del"), m: c.maxConsacrate || 2 }) }),
     h("li", { text: tr(c.scudo === "riga" ? tr("Scudo: una difesa consacrata protegge tutta la sua riga (le righe a strisce). Un incantesimo lanciato su quella riga, o che la attraversa per uscire, deve prima superarla: se è più debole viene assorbito, se è più forte la disintegra e prosegue con la potenza che resta. Gli scudi si sommano.") : tr("Le difese intercettano gli incantesimi nella loro colonna e in quelle accanto.")) }),
-    h("li", { text: tr("Grande Falò: allunga o incrocia una parola al centro o nel Sanctum nemico e bruciala tutta, qualunque sia la sua resistenza; una volta ogni {n} turni. È il modo per togliere uno Scudo troppo forte. Bruciare parole al centro scatena una Tempesta sulle parole vicine.", { n: c.faloOgni || 3 }) }),
+    h("li", { text: c.faloSoloDifese ? tr("Grande Falò: allunga o incrocia uno Scudo dell'avversario (una sua difesa consacrata) e brucialo, qualunque sia la sua resistenza; una volta ogni {n} turni. Le altre parole non si possono bruciare.", { n: c.faloOgni || 3 }) : tr("Grande Falò: allunga o incrocia una parola al centro o nel Sanctum nemico e bruciala tutta, qualunque sia la sua resistenza; una volta ogni {n} turni. È il modo per togliere uno Scudo troppo forte. Bruciare parole al centro scatena una Tempesta sulle parole vicine.", { n: c.faloOgni || 3 }) }),
     h("li", { text: tr("Le parole non lanciate fanno da ponte o da ostacolo e perdono 1 di Stabilità a ogni tuo turno. Alchimia: invece di scrivere scarti le lettere che vuoi e peschi fino a tornare a 7.") }),
     c.trasformazione ? h("li", { text: tr("Trasformazione: invece di scrivere trasformi una lettera pesante (da {n} punti in su) in una che vale al massimo la metà, per esempio Q (10) in una lettera da 5 punti o meno. La lettera resta quella nuova.", { n: c.trasformaMin || 8 }) }) : null,
     h("li", { text: tr("Vince chi porta l'avversario a 0 Punti Vita (in questa partita si parte da {n}).", { n: c.hp }) }))]);
@@ -1719,7 +1729,8 @@ function previewLine() {
   if (!ui.pending.length) return null;
   if (dictState !== "pronto") return { err: true, text: tr(dictState === "errore" ? tr("Il dizionario non si è caricato: ricarica la pagina.") : tr("Carico il dizionario…")) };
   const v = G.validate(s, p, placed(), opts());
-  if (!v.ok) return { err: true, text: v.err };
+  // se la posa non va, i primi 3 impedimenti (non solo il primo), uno per riga
+  if (!v.ok) { const t = G.validate(s, p, placed(), Object.assign({ tutti: true }, opts())); return { err: true, text: (t.errs || [v.err]).slice(0, 3).join("\n") }; }
   const nm = v.main.text;
   if (ui.place && !drag) { const base = previewCore(v, s); return Object.assign(base, { tipo: (base.tipo ? base.tipo + " · " : "") + tr("trascinala per spostarla") }); }
   return previewCore(v, s);
@@ -1932,8 +1943,8 @@ function guideHint(s, me, v) {
   }
   if (s.first[me]) return { tone: "gold", ico: "🏰", title: tr("Inizia dal tuo Sanctum"), text: tr("Scrivi la prima parola nella tua zona ({d}), poi nei turni seguenti allungati verso il Passo Arcano (riga dorata). Tocca «Esplora il dizionario» per vedere cosa puoi formare.", { d: myDir }) };
   if (bridge && oppHasSanctum) {
-    if (libero && enemyHasShield && faloReady) return { tone: "hot", ico: "🔥", title: tr("Ora puoi attaccare — o usare il Falò!"), text: tr("Hai il Ponte attivo e parole nemiche nel Sanctum ({d}): agganciati lì e premi «Attacca», oppure distruggi uno Scudo con «Falò».", { d: enemyDir }) };
-    if (libero) return { tone: "hot", ico: "🔥", title: tr("Ora puoi attaccare!"), text: tr("Hai il Ponte attivo: scrivi una parola che si agganci nel Sanctum nemico ({d}) e poi premi «Attacca» per lanciare i suoi punti in danni!", { d: enemyDir }) };
+    if (libero && enemyHasShield && faloReady) return { tone: "hot", ico: "🔥", title: tr("Ora puoi attaccare — o usare il Falò!"), text: cfg.aggancioLibero === "ponteE" ? tr("Hai il Ponte attivo e parole nemiche nel Sanctum ({d}): agganciati lì partendo dal tuo ponte e premi «Attacca», oppure brucia uno Scudo con «Falò».", { d: enemyDir }) : tr("Hai il Ponte attivo e parole nemiche nel Sanctum ({d}): agganciati lì e premi «Attacca», oppure distruggi uno Scudo con «Falò».", { d: enemyDir }) };
+    if (libero) return { tone: "hot", ico: "🔥", title: tr("Ora puoi attaccare!"), text: cfg.aggancioLibero === "ponteE" ? tr("Hai il Ponte attivo: scrivi una parola collegata al tuo ponte che si agganci a una parola nemica nel suo Sanctum ({d}), poi premi «Attacca» per lanciare i suoi punti in danni!", { d: enemyDir }) : tr("Hai il Ponte attivo: scrivi una parola che si agganci nel Sanctum nemico ({d}) e poi premi «Attacca» per lanciare i suoi punti in danni!", { d: enemyDir }) };
     return { tone: "hot", ico: "🔥", title: tr("Ora puoi attaccare!"), text: tr("Hai il Ponte attivo: scrivi una parola di Fuoco, Gelo o Acqua che entri nel Sanctum nemico ({d}) per lanciare l'incantesimo!", { d: enemyDir }) };
   }
   if (bridge) return { tone: "gold", ico: "✦", title: tr("Ponte attivo!"), text: tr("Sei arrivato al Passo Arcano. Appena l'avversario avrà una parola nel suo Sanctum ({d}) potrai agganciarti e attaccare.", { d: enemyDir }) };

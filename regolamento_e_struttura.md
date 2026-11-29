@@ -3,7 +3,7 @@
 
 > **Versione 5: gioco digitale per Android, a turni asincroni.** Le versioni precedenti sono in `regolamento_e_struttura_v1.md` (da tavolo), `_v2.md` e `_v4.md`.
 > Questa versione nasce da una serie di partite simulate (vedi *Note di bilanciamento* in fondo).
-> Nel gioco le nuove partite usano le **regole semplificate s2** (vedi *Regole semplificate (s2)*). Le regole classiche descritte qui sotto restano disponibili con il dizionario italiano.
+> Nel gioco le nuove partite usano le **regole semplificate s3** (vedi *Regole semplificate (s3)*). Le regole classiche descritte qui sotto restano disponibili con il dizionario italiano.
 > Le regole segnate con 🧪 sono da verificare nel prototipo. Quelle segnate con ❓ sono ancora da decidere.
 > Tutti i conteggi (Stabilità, resistenza, ponti, Tempeste) li gestisce il gioco.
 
@@ -222,17 +222,21 @@ Cosa succede alle lettere:
 
 ---
 
-## ✨ Regole semplificate (s2): quelle predefinite nel gioco
+## ✨ Regole semplificate (s3): quelle predefinite nel gioco
 
-Dal 28/11/2026 le nuove partite usano le **regole semplificate s2**. Le regole classiche descritte sopra restano disponibili, ma solo con il dizionario italiano. Le partite già iniziate tengono le regole con cui sono nate.
+Dal 29/11/2026 le nuove partite usano le **regole semplificate s3**. Le regole classiche descritte sopra restano disponibili, ma solo con il dizionario italiano. Le partite già iniziate tengono le regole con cui sono nate (s1 fino al 27/11, s2 il 28/11).
 
-Le s2 sono le regole classiche, con queste differenze.
+Le s3 sono le regole classiche, con queste differenze. Rispetto alle s2 cambiano l'attacco (punto 2) e il Grande Falò (punto 4).
 
 **1. Niente lessico.** Le parole non hanno un elemento: ogni parola valida è **neutra** finché non decidi cosa farne. Non esistono Cataclismi, Barriere né Contromagia.
 
 **2. L'attacco**
 * Qualsiasi parola può essere **lanciata**: lo scegli quando la posi (pulsante «Attacca»).
-* Si lancia **solo dal Sanctum nemico**. La parola deve avere almeno una lettera lì, e per entrarci servono il **Collegamento Magico** attivo e l'**aggancio** a una parola dell'avversario che ha una lettera nel suo Sanctum.
+* Si lancia **solo dal Sanctum nemico**. La parola deve avere almeno una lettera lì. Per entrarci servono tre cose:
+  * il **Collegamento Magico** attivo;
+  * l'**aggancio**: la parola tocca una parola dell'avversario che ha una lettera nel suo Sanctum;
+  * il **collegamento al ponte**: la parola fa parte della tua catena di parole, cioè tocca il tuo ponte o una parola collegata ad esso. Il ponte è la strada che porta l'attacco nel Sanctum nemico.
+* *Conseguenza:* le parole nemiche staccate dal centro non si possono usare per agganciarsi finché non le raggiungi con la tua catena.
 * La potenza è il punteggio della parola. L'incantesimo corre lungo la colonna verso il bordo esterno nemico e perde potenza come nelle regole classiche.
 * Dopo il lancio la parola **si consuma**: sparisce, tranne le lettere che reggono anche un'altra parola.
 
@@ -256,10 +260,15 @@ Le s2 sono le regole classiche, con queste differenze.
 
 > **Esempio.** Hai `Q Z E R T O A`. Trasformi la `Q` (10) in una `D` (4): ora hai `D Z E R T O A`. La `H` (8) potrebbe diventare al massimo una lettera da 4 punti.
 
-**5. Punti Vita:** si parte da **30 PV**. Alla creazione della partita si possono scegliere 25, 30, 35 o 40 PV. Con più dizionari insieme il valore proposto è 35, perché le partite sono più corte.
+**5. Il Grande Falò brucia solo gli Scudi**
+* Il Falò si fa allungando o incrociando **una difesa consacrata dell'avversario**, nel suo Sanctum. Lo Scudo e la tua parola bruciano, qualunque sia la resistenza dello Scudo.
+* Le altre parole, al centro o nel Sanctum nemico, **non si possono bruciare**. Quindi non ci sono più Tempeste Arcane dovute al Falò, e i ponti si spezzano solo quando le parole si consumano.
+* Resta il limite di un Falò ogni 3 turni. Come ogni parola scritta nel Sanctum nemico, la parola del Falò richiede il Collegamento attivo e deve essere collegata al tuo ponte.
 
-**Il turno in s2.** L'azione è una sola tra queste:
-* scrivere una parola, che poi puoi lanciare o consacrare;
+**6. Punti Vita:** si parte da **30 PV**. Alla creazione della partita si possono scegliere 25, 30, 35 o 40 PV. Con più dizionari insieme il valore proposto è 35, perché le partite sono più corte.
+
+**Il turno in s3.** L'azione è una sola tra queste:
+* scrivere una parola, che poi puoi lanciare, consacrare o usare come Grande Falò;
 * l'Alchimia;
 * la Trasformazione;
 * passare.
@@ -496,6 +505,50 @@ Servono più colpi per vincere, ma le partite si allungano troppo: per ora nient
 
 35 PV bastano per avere la stessa durata delle partite in italiano: è il valore proposto per le partite miste.
 
+### Rimonta e livelli del computer (simulazioni del 28/11/2026)
+
+**Rimontare.** In s2, chi finisce sotto di un terzo dei PV vince circa 1 volta su 5. Due regole di rimonta, provate tra giocatori di pari forza su 102 partite:
+
+| Variante | Rimonta da sotto di 1/3 dei PV | Turni a testa (mediana) | Partite oltre 40 turni |
+|---|---|---|---|
+| s2 | 21% | 19,5 | 4% |
+| **Furia 50%**: metà dei PV persi dal tuo ultimo lancio si aggiunge al tuo prossimo incantesimo | **29%** | 17,5 | 0% |
+| Furia 33% | 25% | 17 | 2% |
+| Scudo di emergenza: dopo un colpo, la prossima consacrazione vale doppio | 18% | 22 | 10% |
+
+La Furia funziona tra giocatori di pari forza, ma **non aiuta chi è più debole**: un giocatore facile contro il normale vince il 25% senza Furia e il 26% con. ❓ *Rimandata: da decidere se adottarla per le partite tra persone.*
+
+**Il computer.** Il vecchio livello facile valutava solo 60 mosse a caso e non vinceva mai contro il normale (0 su 102): quasi non attaccava. I nuovi livelli imitano una persona:
+* conoscono solo una parte delle parole (sempre le stesse);
+* non vedono le parole più lunghe;
+* scelgono con un po' di imprecisione.
+
+| Livello (contro il normale, 102 partite, s2) | Parole che conosce | Parola più lunga | Vince |
+|---|---|---|---|
+| Facile di prima | tutte, ma 60 mosse a caso | – | 0% |
+| **Facile** | 35% | 7 lettere | **26%** |
+| **Medio** | 60% | 9 lettere | **36%** |
+| Normale | tutte | 9 lettere | – |
+
+Sono i livelli del gioco dal 28/11/2026. Con le regole s3 sono stati ritarati: il facile vince il **19%** contro il normale, il medio (ora con il 50% delle parole) il **34%**.
+
+### Dalla s2 alla s3 (simulazioni del 29/11/2026)
+
+Proposta: la parola d'attacco deve essere anche **collegata al proprio ponte**, così il ponte "porta" all'attacco. Il rischio era quello della variante B, cioè parole nemiche irraggiungibili e partite bloccate. Per questo si è provato insieme un **Falò che brucia solo le difese consacrate**: non brucia più i ponti né le parole nemiche a cui agganciarsi. 102 partite per riga, stessi seed.
+
+| Variante | Turni a testa (mediana) | Partite oltre 40 turni | Blu / Rosso | A segno | Falò / Tempeste | Rimonta da sotto di 1/3 dei PV |
+|---|---|---|---|---|---|---|
+| s2 | 19,5 | 4% | 49 / 53 | 68% | 4,8 / 2,8 | 21% |
+| Falò solo sulle difese | 15,5 | 1% | 45 / 57 | 70% | 2,1 / 0,1 | 17% |
+| Attacco collegato al ponte | 23 | **18%** | 54 / 47 | 66% | 5,8 / 5,6 | 21% |
+| **Le due insieme (s3)** | **20,5** | **6%** | **50 / 52** | **60%** | **0,8 / 0,6** | **20%** |
+| s3 con italiano e inglese, 35 PV (100 partite) | 19 | 6% | 49 / 51 | 58% | 1,3 / 0,8 | – |
+
+* **Il collegamento al ponte da solo blocca le partite.** Il Falò brucia i ponti e le parole a cui agganciarsi.
+* **Insieme al Falò limitato funziona:** la durata resta quella delle s2, Blu e Rosso sono pari e va a segno il 60% dei colpi, il valore più basso finora e al centro dell'obiettivo.
+* **Il Falò diventa raro** (meno di uno a partita): serve solo a togliere uno Scudo senza logorarlo a colpi.
+* **Il comando della partita cambia un po' meno spesso:** 1,22 cambi di leader per partita contro 1,49.
+
 **Altri dati sulla s2**
 * **La mano:** in un turno su cinque si gioca con 9 o più lettere. Le Rune tornano in mano quando una parola si spegne o viene distrutta.
 * **Il vantaggio del Blu** resta intorno al 54% in quasi tutte le varianti. Viene dalla **corsa al ponte**: il Blu attiva il Collegamento per primo in 3 partite su 4.
@@ -509,7 +562,7 @@ Servono più colpi per vincere, ma le partite si allungano troppo: per ora nient
 2. **Consacrazioni frequenti:** circa un terzo delle mosse. Da osservare giocando.
 3. **Falò ancora frequente:** circa 14 a partita.
 4. **Mano che si gonfia:** con le Rune che tornano si arriva a 9-11 lettere. In s2 la Trasformazione toglie quasi tutte le lettere pesanti, e l'Alchimia permette già di alleggerire la mano. Da osservare giocando se serve anche un limite.
-8. **Vantaggio del Blu (s2):** circa 54% delle vittorie, perché vince la corsa al ponte. Da osservare nelle partite vere prima di correggerlo.
+8. **Vantaggio del Blu (s2-s3):** circa 54% delle vittorie, perché vince la corsa al ponte. Da osservare nelle partite vere prima di correggerlo.
 5. **Durata:** circa 40 turni a testa con 30 PV. Per il gioco a distanza 15-20 sarebbero più adatti: da provare con 20 o 25 PV.
 6. ~~Tempo massimo per turno~~: deciso, 48 ore (vedi «Partite a distanza»).
 7. **Vantaggi elementali** (per ora solo aritmetica).

@@ -58,7 +58,16 @@
     s1r2h60: { mid: 5, hp: 60, hand: 7, decay: 1, radici: "lunghe", attacchi: "nemico", difesaLarga: 1, faloOgni: 3, consumoNeutre: 1, ponteCentro: true, tempestaLocale: true, tettoDanno: 0, consacrazione: 2, bloccoInvasione: false, consacrataConsuma: true, maxConsacrate: 2, letturaDalLato: true, attaccoLibero: true, attaccoConsuma: true, scudo: "riga" },
     // s1 adottata il 24/11/2026: lancio solo dal Sanctum nemico, parola lanciata consumata, Scudo di riga, consacrazione x2 (max 2), 60 PV
     // s2 adottata il 28/11/2026: come s1, ma consacrazione solo sulla riga del bordo con resistenza = punteggio, Trasformazione, 30 PV
+    // s3 adottata il 29/11/2026: come s2, ma la parola d'attacco deve anche essere collegata al proprio ponte e il Falò brucia solo le difese consacrate nemiche
+    s3: { mid: 5, hp: 30, hand: 7, decay: 1, radici: "lunghe", attacchi: "nemico", difesaLarga: 1, faloOgni: 3, consumoNeutre: 1, ponteCentro: true, tempestaLocale: true, tettoDanno: 0, consacrazione: 1, bloccoInvasione: false, consacrataConsuma: true, maxConsacrate: 2, letturaDalLato: true, attaccoLibero: true, attaccoConsuma: true, scudo: "riga", consacraBordo: true, trasformazione: true, aggancioLibero: "ponteE", faloSoloDifese: true },
     s2: { mid: 5, hp: 30, hand: 7, decay: 1, radici: "lunghe", attacchi: "nemico", difesaLarga: 1, faloOgni: 3, consumoNeutre: 1, ponteCentro: true, tempestaLocale: true, tettoDanno: 0, consacrazione: 1, bloccoInvasione: false, consacrataConsuma: true, maxConsacrate: 2, letturaDalLato: true, attaccoLibero: true, attaccoConsuma: true, scudo: "riga", consacraBordo: true, trasformazione: true },
+    s2faloD: { mid: 5, hp: 30, hand: 7, decay: 1, radici: "lunghe", attacchi: "nemico", difesaLarga: 1, faloOgni: 3, consumoNeutre: 1, ponteCentro: true, tempestaLocale: true, tettoDanno: 0, consacrazione: 1, bloccoInvasione: false, consacrataConsuma: true, maxConsacrate: 2, letturaDalLato: true, attaccoLibero: true, attaccoConsuma: true, scudo: "riga", consacraBordo: true, trasformazione: true, faloSoloDifese: true },
+    s2ponteE: { mid: 5, hp: 30, hand: 7, decay: 1, radici: "lunghe", attacchi: "nemico", difesaLarga: 1, faloOgni: 3, consumoNeutre: 1, ponteCentro: true, tempestaLocale: true, tettoDanno: 0, consacrazione: 1, bloccoInvasione: false, consacrataConsuma: true, maxConsacrate: 2, letturaDalLato: true, attaccoLibero: true, attaccoConsuma: true, scudo: "riga", consacraBordo: true, trasformazione: true, aggancioLibero: "ponteE" },
+    s2ponteEfaloD: { mid: 5, hp: 30, hand: 7, decay: 1, radici: "lunghe", attacchi: "nemico", difesaLarga: 1, faloOgni: 3, consumoNeutre: 1, ponteCentro: true, tempestaLocale: true, tettoDanno: 0, consacrazione: 1, bloccoInvasione: false, consacrataConsuma: true, maxConsacrate: 2, letturaDalLato: true, attaccoLibero: true, attaccoConsuma: true, scudo: "riga", consacraBordo: true, trasformazione: true, aggancioLibero: "ponteE", faloSoloDifese: true },
+    s3iten35: { mid: 5, hp: 35, hand: 7, decay: 1, radici: "lunghe", attacchi: "nemico", difesaLarga: 1, faloOgni: 3, consumoNeutre: 1, ponteCentro: true, tempestaLocale: true, tettoDanno: 0, consacrazione: 1, bloccoInvasione: false, consacrataConsuma: true, maxConsacrate: 2, letturaDalLato: true, attaccoLibero: true, attaccoConsuma: true, scudo: "riga", consacraBordo: true, trasformazione: true, aggancioLibero: "ponteE", faloSoloDifese: true, dizionari: ["it", "en"] },
+    s2furia50: { mid: 5, hp: 30, hand: 7, decay: 1, radici: "lunghe", attacchi: "nemico", difesaLarga: 1, faloOgni: 3, consumoNeutre: 1, ponteCentro: true, tempestaLocale: true, tettoDanno: 0, consacrazione: 1, bloccoInvasione: false, consacrataConsuma: true, maxConsacrate: 2, letturaDalLato: true, attaccoLibero: true, attaccoConsuma: true, scudo: "riga", consacraBordo: true, trasformazione: true, furia: 0.5 },
+    s2furia33: { mid: 5, hp: 30, hand: 7, decay: 1, radici: "lunghe", attacchi: "nemico", difesaLarga: 1, faloOgni: 3, consumoNeutre: 1, ponteCentro: true, tempestaLocale: true, tettoDanno: 0, consacrazione: 1, bloccoInvasione: false, consacrataConsuma: true, maxConsacrate: 2, letturaDalLato: true, attaccoLibero: true, attaccoConsuma: true, scudo: "riga", consacraBordo: true, trasformazione: true, furia: 0.34 },
+    s2emerg: { mid: 5, hp: 30, hand: 7, decay: 1, radici: "lunghe", attacchi: "nemico", difesaLarga: 1, faloOgni: 3, consumoNeutre: 1, ponteCentro: true, tempestaLocale: true, tettoDanno: 0, consacrazione: 1, bloccoInvasione: false, consacrataConsuma: true, maxConsacrate: 2, letturaDalLato: true, attaccoLibero: true, attaccoConsuma: true, scudo: "riga", consacraBordo: true, trasformazione: true, scudoEmergenza: true },
     s1: { mid: 5, hp: 60, hand: 7, decay: 1, radici: "lunghe", attacchi: "nemico", difesaLarga: 1, faloOgni: 3, consumoNeutre: 1, ponteCentro: true, tempestaLocale: true, tettoDanno: 0, consacrazione: 2, bloccoInvasione: false, consacrataConsuma: true, maxConsacrate: 2, letturaDalLato: true, attaccoLibero: true, attaccoConsuma: true, scudo: "riga" },
     // s1 in inglese: stesse regole, dizionario ENABLE e Sacca inglese
     s1en: { mid: 5, hp: 60, hand: 7, decay: 1, radici: "lunghe", attacchi: "nemico", difesaLarga: 1, faloOgni: 3, consumoNeutre: 1, ponteCentro: true, tempestaLocale: true, tettoDanno: 0, consacrazione: 2, bloccoInvasione: false, consacrataConsuma: true, maxConsacrate: 2, letturaDalLato: true, attaccoLibero: true, attaccoConsuma: true, scudo: "riga", lingua: "en" },
@@ -98,7 +107,7 @@
     c = c || {};
     Object.keys(c).forEach(function (k) { CFG[k] = c[k]; });
     // regole aggiunte dopo: le partite salvate prima non le hanno, quindi valgono spente
-    ["attaccoLibero", "attaccoConsuma", "passo", "scudo", "aggancioLibero", "consacraBordo", "danno", "trasformazione"].forEach(function (k) { if (!(k in c)) CFG[k] = false; });
+    ["attaccoLibero", "attaccoConsuma", "passo", "scudo", "aggancioLibero", "consacraBordo", "danno", "trasformazione", "furia", "scudoEmergenza", "faloSoloDifese"].forEach(function (k) { if (!(k in c)) CFG[k] = false; });
     // dizionari della partita: cfg.dizionari (uno o più), altrimenti cfg.lingua; le partite di prima sono in italiano
     CFG.dizionari = dizionariDi(c);
     CFG.lingua = CFG.dizionari.join("+");   // "it", "en", "it+en"…: con più dizionari il lessico elementale non vale
@@ -276,6 +285,8 @@
       aggancio: "Nel Sanctum nemico devi agganciarti a una parola dell'avversario.",
       faloAttesa: "Il Falò si può usare una volta ogni {n} turni (di nuovo tra {m}).",
       faloBersaglio: "Per il Falò la parola deve allungare o incrociare una parola nella Terra di Mezzo o nel Sanctum nemico.",
+      faloDifese: "Il Falò brucia solo le difese consacrate dell'avversario: la parola deve allungarne o incrociarne una.",
+      agganciaPonte: "Nel Sanctum nemico la parola deve essere collegata al tuo ponte.",
       faloColl: "Per bruciare nel Sanctum nemico serve il Collegamento Magico attivo.",
       soloElementali: "In questa partita attaccano solo le parole elementali.",
       lancioMisto: "Una parola lanciata non può essere anche Falò o difesa.",
@@ -317,6 +328,8 @@
       aggancio: "In the enemy Sanctum you must hook onto one of your opponent's words.",
       faloAttesa: "The Bonfire can be used once every {n} turns (again in {m}).",
       faloBersaglio: "For a Bonfire the word must extend or cross a word in the Midlands or in the enemy Sanctum.",
+      faloDifese: "A Bonfire only burns your opponent's consecrated defences: the word must extend or cross one.",
+      agganciaPonte: "In the enemy Sanctum the word must be connected to your bridge.",
       faloColl: "To burn in the enemy Sanctum you need an active Magic Link.",
       soloElementali: "In this game only elemental words can attack.",
       lancioMisto: "A launched word cannot also be a Bonfire or a defence.",
@@ -364,7 +377,7 @@
     if (a.el) a.el = tr(a.el, null, lingua);
     return tr(m.k, a, lingua);
   }
-  function E(k, a) { return { ok: false, err: tr(k, a) }; }
+  function E(k, a) { var m = tr(k, a); return { ok: false, err: m, errs: [m] }; }  // errs: elenco degli impedimenti (vedi validate con opts.tutti)
 
 
   // indice casella -> id parole che la usano
@@ -444,46 +457,56 @@
     var main = rd(lineAt(get, placed[0].r, placed[0].c, dr, dc), dr === 1);
     for (var j = 0; j < placed.length; j++) if (main.cells.indexOf(key(placed[j].r, placed[j].c)) < 0) return E("continua");
     if (main.cells.length < 2) return E("dueLettere");
-    if (!isWord(main.text)) return E("noDiz", { w: main.text });
+    // da qui gli impedimenti si sommano: con opts.tutti si raccolgono (al massimo 3), altrimenti ci si ferma al primo
+    var errs = [];
+    function no(k, a) { errs.push(tr(k, a)); return !opts.tutti || errs.length >= 3; }
+    function fine() { return { ok: false, err: errs[0], errs: errs.slice(0, 3) }; }
+    if (!isWord(main.text) && no("noDiz", { w: main.text })) return fine();
     for (var x = 0; x < placed.length; x++) {
       var cr = rd(lineAt(get, placed[x].r, placed[x].c, dc, dr), dc === 1);
-      if (cr.cells.length >= 2 && !isWord(cr.text)) return E("noDizCroce", { w: cr.text });
+      if (cr.cells.length >= 2 && !isWord(cr.text)) { if (no("noDizCroce", { w: cr.text })) return fine(); break; }
     }
 
     var zones = {}; placed.forEach(function (t) { zones[zoneOf(t.r)] = 1; });
     var e = enemy(p);
-    if (s.first[p] && (zones.M || zones[e])) return E("primoTurno");
+    var primoFuori = s.first[p] && (zones.M || zones[e]);
+    if (primoFuori && no("primoTurno")) return fine();
 
     var newWord = { id: "_new", o: p, cells: main.cells };
     var hyp = clone(s.words); hyp._new = newWord;
-    if (zones.M && !network(hyp, p)._new) return E("ponteMezzo");
+    if (!primoFuori && zones.M && !network(hyp, p)._new && no("ponteMezzo")) return fine();
     var active = bridgeActive(s, p);
-    if (zones[e]) {
-      if (!active) return E("serveColl");
-      if (CFG.aggancioLibero === "pontePiu") {
+    if (zones[e] && !primoFuori) {
+      if (!active && no("serveColl")) return fine();
+      if (CFG.aggancioLibero === "ponteE") {
+        // aggancio a una parola nemica nel suo Sanctum E collegamento al proprio ponte
+        var hk = Object.keys(s.words).some(function (id) { var w = s.words[id]; return w.o === e && inZone(w, e) && touches(newWord, w); });
+        if (!hk && no("aggancio")) return fine();
+        if (!network(hyp, p)._new && no("agganciaPonte")) return fine();
+      } else if (CFG.aggancioLibero === "pontePiu") {
         // variante B+: collegata al proprio ponte oppure agganciata a una parola nemica nel suo Sanctum
         var agg = Object.keys(s.words).some(function (id) { var w = s.words[id]; return w.o === e && inZone(w, e) && touches(newWord, w); });
-        if (!agg && !network(hyp, p)._new) return E("aggancio");
+        if (!agg && !network(hyp, p)._new && no("aggancio")) return fine();
       } else if (CFG.aggancioLibero === "qualsiasi") {
         // variante A: ci si aggancia a una parola qualsiasi (di chiunque) che ha una lettera nel Sanctum nemico
-        if (!Object.keys(s.words).some(function (id) { var w = s.words[id]; return inZone(w, e) && touches(newWord, w); })) return E("aggancio");
+        if (!Object.keys(s.words).some(function (id) { var w = s.words[id]; return inZone(w, e) && touches(newWord, w); }) && no("aggancio")) return fine();
       } else if (CFG.aggancioLibero) {
         // variante B: basta che la parola sia collegata al proprio ponte, senza agganciarsi a una parola nemica
-        if (!network(hyp, p)._new) return E("ponteMezzo");
+        if (!network(hyp, p)._new && no("ponteMezzo")) return fine();
       } else {
         var hooked = Object.keys(s.words).some(function (id) { var w = s.words[id]; return w.o === e && inZone(w, e) && touches(newWord, w); });
-        if (!hooked) return E("aggancio");
+        if (!hooked && no("aggancio")) return fine();
       }
     }
 
     var targets = [];
     if (opts.falo) {
-      if (CFG.faloOgni && s.turns[p] - s.lastFalo[p] < CFG.faloOgni) return E("faloAttesa", { n: CFG.faloOgni, m: CFG.faloOgni - (s.turns[p] - s.lastFalo[p]) });
+      if (CFG.faloOgni && s.turns[p] - s.lastFalo[p] < CFG.faloOgni && no("faloAttesa", { n: CFG.faloOgni, m: CFG.faloOgni - (s.turns[p] - s.lastFalo[p]) })) return fine();
       var idx = cellIndex(s.words), tset = {};
       main.cells.forEach(function (k) { (idx[k] || []).forEach(function (id) { tset[id] = 1; }); });
-      targets = Object.keys(tset).filter(function (id) { var w = s.words[id]; return inZone(w, "M") || inZone(w, e); });
-      if (!targets.length) return E("faloBersaglio");
-      if (targets.some(function (id) { return inZone(s.words[id], e); }) && !active) return E("faloColl");
+      targets = Object.keys(tset).filter(function (id) { var w = s.words[id]; return CFG.faloSoloDifese ? w.o === e && w.consacrata && inZone(w, e) : inZone(w, "M") || inZone(w, e); });
+      if (!targets.length && no(CFG.faloSoloDifese ? "faloDifese" : "faloBersaglio")) return fine();
+      if (targets.some(function (id) { return inZone(s.words[id], e); }) && !active && !zones[e] && no("faloColl")) return fine();  // se la parola è nel Sanctum nemico lo dice già serveColl
     }
 
     var base = 0, score = 0, wmul = 1;
@@ -506,24 +529,26 @@
     var type = opts.falo ? "falo" : cls.type;
     if (type === "attacco" && !launches.length) type = blocked ? "bloccato" : "cataclisma"; // elementale tutta al centro, o bloccata dalle difese
     if (opts.attacca) {
-      if (!CFG.attaccoLibero) return E("soloElementali");
-      if (opts.falo || opts.consacra) return E("lancioMisto");
-      if (!launches.length) return E("lancioSanctum");
+      if (!CFG.attaccoLibero && no("soloElementali")) return fine();
+      if ((opts.falo || opts.consacra) && no("lancioMisto")) return fine();
+      if (!launches.length && no("lancioSanctum")) return fine();
       type = "attacco";
     }
     var consacrata = false;
     if (opts.consacra) {
-      if (!CFG.consacrazione) return E("noConsacr");
-      if (cls.type !== "neutra" || opts.falo) return E("consNeutre");
-      if (!main.cells.every(function (k) { return zoneOf(parse(k)[0]) === p; })) return E("consSanctum");
+      if (!CFG.consacrazione && no("noConsacr")) return fine();
+      if ((cls.type !== "neutra" || opts.falo) && no("consNeutre")) return fine();
+      var tuttaInCasa = main.cells.every(function (k) { return zoneOf(parse(k)[0]) === p; });
+      if (!tuttaInCasa && no("consSanctum")) return fine();
       // consacraBordo: la difesa consacrata va scritta tutta sulla riga del bordo esterno del proprio Sanctum
-      if (CFG.consacraBordo && !main.cells.every(function (k) { return parse(k)[0] === (p === "A" ? 0 : ROWS - 1); })) return E("consBordo");
+      if (tuttaInCasa && CFG.consacraBordo && !main.cells.every(function (k) { return parse(k)[0] === (p === "A" ? 0 : ROWS - 1); }) && no("consBordo")) return fine();
       if (CFG.maxConsacrate) {
         var attive = Object.keys(s.words).filter(function (id) { return s.words[id].o === p && s.words[id].consacrata; }).length;
-        if (attive >= CFG.maxConsacrate) return E("consMax", { n: attive, m: CFG.maxConsacrate });
+        if (attive >= CFG.maxConsacrate && no("consMax", { n: attive, m: CFG.maxConsacrate })) return fine();
       }
       type = "difesa"; consacrata = true;
     }
+    if (errs.length) return fine();
     return { ok: true, main: main, type: type, el: cls.el, score: score, base: base, falo: !!opts.falo, targets: targets, launches: launches, consacrata: consacrata };
   }
 
@@ -575,6 +600,8 @@
   // simula il viaggio dell'incantesimo (muta s)
   function cast(s, p, word, launchKey, rep) {
     var rc = parse(launchKey), r = rc[0], c = rc[1], dir = p === "A" ? 1 : -1, power = CFG.danno ? Math.max(1, Math.round(word.score * CFG.danno)) : word.score, e = enemy(p);  // danno: scala la potenza (prova del 28/11/2026)
+    // furia (prova del 28/11/2026): una frazione dei PV persi dall'ultimo proprio lancio si aggiunge alla potenza; poi si azzera
+    if (CFG.furia && s.furia && s.furia[p]) { rep.furia = Math.round(s.furia[p] * CFG.furia); power += rep.furia; s.furia[p] = 0; }
     var own = {}; word.cells.forEach(function (k) { own[k] = 1; });
     var hit = {}, path = [];
     // Scudo: prima del viaggio, l'incantesimo lanciato nel Sanctum nemico affronta le difese che coprono la sua colonna
@@ -631,6 +658,9 @@
     rep.damage = power > 0 ? power : 0;
     if (CFG.tettoDanno && rep.damage > Math.ceil(CFG.hp * CFG.tettoDanno)) { rep.capped = rep.damage; rep.damage = Math.ceil(CFG.hp * CFG.tettoDanno); }
     if (rep.damage) s.hp[e] = Math.max(0, s.hp[e] - rep.damage);
+    // chi subisce danno accumula Furia (PV persi dal suo ultimo lancio) e, con lo scudo di emergenza, un bonus alla prossima consacrazione
+    if (rep.damage && CFG.furia) { s.furia = s.furia || { A: 0, B: 0 }; s.furia[e] += rep.damage; }
+    if (rep.damage && CFG.scudoEmergenza) { s.emergenza = s.emergenza || { A: 0, B: 0 }; s.emergenza[e] = 1; }
   }
 
   function storm(s, rep, rng) {
@@ -688,6 +718,8 @@
     var w = { id: id, o: p, text: v.main.text, type: v.type, el: v.el, cells: v.main.cells, score: v.score, base: v.base };
     w.stab = w.max = (v.type === "difesa" ? (v.consacrata ? Math.max(1, Math.ceil(v.score * CFG.consacrazione)) : v.score) : v.base);
     if (v.consacrata) w.consacrata = true;
+    // scudoEmergenza (prova del 28/11/2026): la prima consacrazione dopo un colpo subito ha resistenza doppia
+    if (v.consacrata && CFG.scudoEmergenza && s.emergenza && s.emergenza[p]) { w.stab = w.max = w.stab * 2; s.emergenza[p] = 0; }
     s.words[id] = w;
     var rep = { by: p, kind: "parola", word: w.text, type: v.type, el: v.el, score: v.score, cells: v.main.cells.slice(), destroyed: [] };
     if (v.falo) {

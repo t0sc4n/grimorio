@@ -155,10 +155,12 @@ rep('''  const connMsg = { collego: "Collegamento alle partite condivise…", le
   const name = h("input", { type: "text", id: "nome", maxlength: "24", placeholder: "Come ti chiami?", value: myName(), oninput: e => store.set("grimorio-nome", e.target.value.trim()), onchange: e => saveName(e.target.value) });''')
 rep('''    h("option", { value: "persona", text: "Un'altra persona (a distanza)" }),
     h("option", { value: "facile", text: "Il computer, livello facile" }),
+    h("option", { value: "medio", text: "Il computer, livello medio" }),
     h("option", { value: "normale", text: "Il computer, livello normale", selected: true }));
   both.disabled = true;
   const canCreate = conn === "ok" || conn === "locale";''', '''    h("option", { value: "persona", text: "Un'altra persona (a distanza)", selected: true }),
     h("option", { value: "facile", text: "Il computer, livello facile" }),
+    h("option", { value: "medio", text: "Il computer, livello medio" }),
     h("option", { value: "normale", text: "Il computer, livello normale" }));
   const canCreate = conn !== "collego";''')
 rep('''    CANWRITE === false ? h("p", { class: "note", text: "Puoi guardare le partite ma non giocare: chiedi al proprietario di invitarti come Editor." }) : null,''',
