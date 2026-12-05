@@ -1,7 +1,7 @@
 // Grimorio — interfaccia di gioco (versione online)
 "use strict";
 const G = window.Grimorio;
-const VER = "v26";
+const VER = "v27";
 document.getElementById("ver").textContent = VER;
 const BASE = G.PRESETS.v5f; // v5e + lettura dal lato (campo girato per ciascun giocatore)
 // regole da mostrare: quelle della partita aperta, altrimenti quelle scelte nel menu tr("Regole")
@@ -247,7 +247,7 @@ const EN = {
   "Il computer, livello facile": "The computer, easy level",
   "Il computer, livello medio": "The computer, medium level",
   "Il computer, livello normale": "The computer, normal level",
-  "Duelli di parole tra due maghi. Scrivi incantesimi nel tuo Sanctum, costruisci un ponte fino al Passo Arcano e invadi il Sanctum nemico.": "Word duels between two wizards. Write spells in your Sanctum, build a bridge to the Arcane Pass and invade the enemy Sanctum.",
+  "Un duello di parole tra due maghi, a metà tra Scarabeo e scacchi: ogni parola è un incantesimo, ma conta anche dove la scrivi, per costruire il ponte verso il nemico, difenderti o aprirti la strada.": "A word duel between two wizards, halfway between Scrabble and chess: every word is a spell, but where you write it matters too, to build the bridge towards your enemy, defend yourself or clear your way.",
   "Puoi guardare le partite ma non giocare: chiedi al proprietario di invitarti come Editor.": "You can watch the games but not play: ask the owner to invite you as an Editor.",
   "Nuova partita": "New game",
   "Il tuo nome di mago": "Your wizard name",
@@ -916,7 +916,7 @@ function renderLobby() {
           [["t", "var(--blu)"], ["0", "var(--oro)"], ["s", "var(--fuoco)"], ["c", "var(--gelo)"], ["4", "var(--oro)"], ["n", "var(--terra)"]].map(([l, c]) => h("span", { class: "rmini", style: "--c:" + c }, l))),
         h("div", { class: "topctrl" }, soundBtn(), langSwitch())),
       h("h1", { text: "Grimorio" }),
-      h("p", { class: "sub", text: tr("Duelli di parole tra due maghi. Scrivi incantesimi nel tuo Sanctum, costruisci un ponte fino al Passo Arcano e invadi il Sanctum nemico.") })),
+      h("p", { class: "sub", text: tr("Un duello di parole tra due maghi, a metà tra Scarabeo e scacchi: ogni parola è un incantesimo, ma conta anche dove la scrivi, per costruire il ponte verso il nemico, difenderti o aprirti la strada.") })),
     connMsg ? h("p", { class: "note", text: connMsg }) : null,
     pushButton("btn"),
     tutStato().visto ? null : h("div", { class: "card tut-invito" },

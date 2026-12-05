@@ -1,6 +1,8 @@
 # Grimorio
 
-**Grimorio** è un duello di parole tra due maghi, in italiano o in inglese. Si gioca sul telefono o sul computer, anche a distanza e un turno alla volta.
+**Grimorio** è un duello di parole tra due maghi, a metà tra Scarabeo e scacchi: ogni parola è un incantesimo, ma conta anche dove la scrivi, per costruire il ponte verso il nemico, difenderti o aprirti la strada.
+
+Si gioca in italiano o in inglese, sul telefono o sul computer, anche a distanza e un turno alla volta.
 
 Come a Scarabeo, si scrivono parole su una griglia. Qui però le parole diventano incantesimi:
 - costruisci un ponte fino al **Passo Arcano**, la riga dorata al centro;
