@@ -1,7 +1,7 @@
 {
   "name": "Grimorio",
   "short_name": "Grimorio",
-  "description": "Duelli di parole tra due maghi, anche a distanza.",
+  "description": "Un duello di parole tra due maghi, a metà tra Scarabeo e scacchi: ogni parola è un incantesimo, ma conta anche dove la scrivi, per costruire il ponte verso il nemico, difenderti o aprirti la strada.",
   "lang": "it",
   "start_url": "/",
   "scope": "/",

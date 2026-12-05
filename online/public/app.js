@@ -1,7 +1,7 @@
 // Grimorio — interfaccia di gioco (versione online)
 "use strict";
 const G = window.Grimorio;
-const VER = "v27";
+const VER = "v28";
 document.getElementById("ver").textContent = VER;
 const BASE = G.PRESETS.v5f; // v5e + lettura dal lato (campo girato per ciascun giocatore)
 // regole da mostrare: quelle della partita aperta, altrimenti quelle scelte nel menu tr("Regole")
