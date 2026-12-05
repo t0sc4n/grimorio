@@ -170,11 +170,11 @@ rep('''      h("button", { class: "btn primary", disabled: !canCreate || CANWRIT
 rep('''      ids.length ? h("div", { class: "gamelist" }, ids.map(id => gameItem(id, games[id]))) : h("p", { class: "note", text: conn === "collego" ? "Carico le partite…" : "Nessuna partita. Creane una qui sopra." })),''',
     '''      ids.length ? h("div", { class: "gamelist" }, ids.map(id => gameItem(id, games[id]))) : h("p", { class: "note", text: conn === "collego" ? "Carico le partite…" : "Nessuna partita. Creane una qui sopra, oppure apri il link d'invito che ti hanno mandato." })),''')
 rep('''      h("p", { class: "note", style: "margin-top:8px", text: "Condividi questa pagina dal menu di claude.ai invitando l'avversario per email come Editor. Crea una partita: l'avversario la apre dall'elenco e tocca «Siediti come Mago Rosso». Ognuno gioca il proprio turno quando può; la partita si aggiorna da sola." })),
-    h("div", { class: "row" }, h("button", { class: "btn link", onclick: showRules, text: "Regole in breve" }), h("button", { class: "btn link", onclick: showExplorer, text: "Esplora il dizionario" }))''',
+    h("div", { class: "row" }, h("button", { class: "btn link", onclick: showRules, text: "Regole in breve" }), h("button", { class: "btn link", onclick: showExplorer, text: "Esplora il dizionario" }), h("button", { class: "btn link", onclick: showTutorial, text: "Impara a giocare" }))''',
 '''      h("p", { class: "note", style: "margin-top:8px", text: "Crea una partita scegliendo «Un'altra persona» e tocca «Invita un amico»: manda il link su WhatsApp o dove preferisci. Chi lo apre sceglie un nome e si siede come Mago Rosso. Ognuno gioca il proprio turno quando può; con le notifiche attive il telefono ti avvisa quando tocca a te." })),
     h("details", null, h("summary", { text: "Installa Grimorio sul telefono" }),
       h("p", { class: "note", style: "margin-top:8px", text: "In Chrome per Android apri il menu ⋮ e scegli «Aggiungi a schermata Home» (o «Installa app»). Grimorio si aprirà a tutto schermo come un'app e potrà mandarti le notifiche." })),
-    h("div", { class: "row" }, h("button", { class: "btn link", onclick: showRules, text: "Regole in breve" }), h("button", { class: "btn link", onclick: showExplorer, text: "Esplora il dizionario" }), CRED ? h("button", { class: "btn link", onclick: showProfile, text: "Il tuo profilo" }) : null)''')
+    h("div", { class: "row" }, h("button", { class: "btn link", onclick: showRules, text: "Regole in breve" }), h("button", { class: "btn link", onclick: showExplorer, text: "Esplora il dizionario" }), h("button", { class: "btn link", onclick: showTutorial, text: "Impara a giocare" }), CRED ? h("button", { class: "btn link", onclick: showProfile, text: "Il tuo profilo" }) : null)''')
 
 rep_range('async function createGame(hp, both, vs, regole, dizionari) {', '// ---------- partita ----------', '''async function createGame(hp, both, vs, regole, dizionari) {
   try {
@@ -236,6 +236,7 @@ rep_range('// ---------- giocatore automatico ----------', '// ---------- parola
 
 # ---------- mosse inviate al server ----------
 rep_range('async function commit(newS) {', 'function onConfirm() {', '''async function sendMove(move) {
+  if (cur && cur.tut) return tutMossa(tutEsegui(move));
   if (ui.busy) return;
   ui.busy = true; render();
   try {

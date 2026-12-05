@@ -243,6 +243,12 @@ input[type=text], select {
 .guide.warn { border-color: color-mix(in srgb, var(--rosso) 55%, transparent); background: rgba(255, 98, 106, .09); }
 .guide.warn .g-title { color: #ff8c92; }
 .guide.info .g-title { color: var(--text); }
+.guide.tut .g-text { color: var(--text); }
+.tut-btns { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+.tut-lista { display: flex; flex-direction: column; gap: 8px; margin: 10px 0; }
+.tut-lista .btn { text-align: left; }
+.tut-invito { border-color: color-mix(in srgb, var(--oro) 55%, transparent); }
+.tut-passo { color: var(--oro); font-weight: 700; }
 .log { display: flex; flex-direction: column; gap: 4px; font-size: 14px; color: var(--muted); max-height: 220px; overflow: auto; }
 .log div:first-child { color: var(--text); }
 details summary { cursor: pointer; font-weight: 700; color: var(--muted); }
@@ -327,7 +333,7 @@ button.dz-w:focus-visible { outline: 2px solid var(--oro); outline-offset: 2px; 
 <script>
 "use strict";
 const G = window.Grimorio;
-const VER = "v25";
+const VER = "v26";
 document.getElementById("ver").textContent = VER;
 const BASE = G.PRESETS.v5f; // v5e + lettura dal lato (campo girato per ciascun giocatore)
 // regole da mostrare: quelle della partita aperta, altrimenti quelle scelte nel menu tr("Regole")
@@ -372,9 +378,9 @@ function toast(msg, err) {
   t.textContent = msg; t.className = "toast" + (err ? " err" : ""); t.hidden = false;
   clearTimeout(toastT); toastT = setTimeout(() => { t.hidden = true; }, err ? 4200 : 2800);
 }
-function sheet(title, body) {
+function sheet(title, body, btns) {
   const s = document.getElementById("sheet"), inn = document.getElementById("sheetIn");
-  inn.replaceChildren(h("h3", { text: title }), ...body, h("button", { class: "btn", onclick: closeSheet, text: tr("Chiudi") }));
+  inn.replaceChildren(h("h3", { text: title }), ...body, ...(btns ? [h("div", { class: "actions" }, btns)] : [h("button", { class: "btn", onclick: closeSheet, text: tr("Chiudi") })]));
   s.hidden = false;
 }
 function closeSheet() { document.getElementById("sheet").hidden = true; }
@@ -394,7 +400,7 @@ function tr(testo, a) {
   if (a) x = x.replace(/\{(\w+)\}/g, (_, k) => a[k] === undefined ? "" : String(a[k]));
   return x;
 }
-function setLang(l) { LANG = l; store.set("grimorio-lingua", l); G.setLinguaUI(l); document.documentElement.lang = l; hideToast(); side = null; render(); }
+function setLang(l) { LANG = l; store.set("grimorio-lingua", l); G.setLinguaUI(l); document.documentElement.lang = l; hideToast(); side = null; if (cur && cur.tut) return openTutorial(cur.tut.i); render(); }
 function langSwitch() {
   return h("div", { class: "langsw", role: "group", "aria-label": tr("Lingua dell'interfaccia") },
     Object.keys(LINGUE_UI).map(l => h("button", { class: "btn small" + (LANG === l ? " on" : ""), "aria-pressed": LANG === l, lang: l, title: LINGUE_UI[l], onclick: () => setLang(l), text: l.toUpperCase() })));
@@ -785,6 +791,72 @@ const EN = {
   "Conferma": "Confirm",
   "Mescola": "Shuffle",
   "Alchimia": "Alchemy",
+  "La prima parola": "Your first word",
+  "Sei il Mago Blu. Le tre righe azzurre in basso sono il tuo Sanctum; quelle rosse in alto sono il Sanctum del Mago Rosso. In mezzo c'è la Terra di Mezzo, attraversata dalla riga dorata del Passo Arcano.": "You are the Blue Mage. The three blue rows at the bottom are your Sanctum; the red ones at the top are the Red Mage's Sanctum. In between lie the Midlands, crossed by the golden row of the Arcane Pass.",
+  "Le lettere in fondo sono il tuo Grimorio: il numero piccolo è il loro valore. Una parola vale la somma delle sue lettere.": "The letters at the bottom are your Grimoire: the small number is their value. A word is worth the sum of its letters.",
+  "Scrivi una parola nel tuo Sanctum: tocca una lettera del Grimorio, poi una casella, e così per le altre lettere. Quando la parola è giusta premi «Conferma». Per esempio {w}, in orizzontale.": "Write a word in your Sanctum: tap a letter in your Grimoire, then a square, and so on for the other letters. When the word is right, press “Confirm”. For example {w}, across.",
+  "Scrivi una parola nel tuo Sanctum e premi «Conferma».": "Write a word in your Sanctum and press “Confirm”.",
+  "Ottimo, la tua prima parola! Dopo ogni mossa peschi dalla Sacca fino a tornare a 7 lettere. Al primo turno si scrive solo nel proprio Sanctum; dopo puoi crescere verso il centro, sempre collegato alle tue parole.": "Great, your first word! After each move you draw from the Bag back up to 7 letters. On your first turn you can only write in your own Sanctum; later you can grow towards the centre, always connected to your words.",
+  "Il Ponte": "The Bridge",
+  "Per colpire il Mago Rosso devi arrivare al suo Sanctum. Prima serve il Ponte (il Collegamento Magico): una catena di parole che parte dal tuo Sanctum e arriva a una parola scritta tutta nella Terra di Mezzo che tocca il Passo Arcano, la riga dorata.": "To strike the Red Mage you must reach their Sanctum. First you need the Bridge (the Magic Link): a chain of words from your Sanctum to a word written entirely in the Midlands that touches the Arcane Pass, the golden row.",
+  "La tua parola {v} parte dal Sanctum e arriva alla riga dorata, ma da sola non basta: non è tutta nella Terra di Mezzo.": "Your word {v} starts in your Sanctum and reaches the golden row, but on its own it isn't enough: it isn't entirely in the Midlands.",
+  "Scrivi sulla riga dorata una parola che usi la {l} di {v}, per esempio {w}. Le tue parole verticali si leggono dall'alto in basso, come le vedi tu.": "Write a word on the golden row that uses the {l} of {v}, for example {w}. Your vertical words read from top to bottom, as you see them.",
+  "La parola va bene, ma il Ponte non è ancora attivo: deve stare tutta nella Terra di Mezzo, toccare la riga dorata ed essere collegata alle tue parole.": "The word is fine, but the Bridge isn't active yet: it must lie entirely in the Midlands, touch the golden row and be connected to your words.",
+  "Il Ponte è attivo: lo vedi dal segno «✦ Ponte attivo» accanto al tuo nome. Se l'avversario lo spezza, devi ricostruirlo prima di attaccare di nuovo.": "The Bridge is active: you can tell from the “✦ Bridge active” sign next to your name. If your opponent breaks it, you must rebuild it before attacking again.",
+  "L'attacco": "The attack",
+  "Con il Ponte attivo puoi entrare nel Sanctum nemico con una parola collegata al tuo ponte e agganciata a una parola del Mago Rosso.": "With the Bridge active you can enter the enemy Sanctum with a word connected to your bridge and hooked onto one of the Red Mage's words.",
+  "La potenza dell'attacco è il punteggio della parola. L'incantesimo corre verso il bordo del Sanctum nemico e perde 1 per ogni casella e 1 in più per ogni lettera che incontra: conviene lanciarlo da vicino al bordo.": "The attack's power is the word's score. The spell runs towards the edge of the enemy Sanctum and loses 1 for every square and 1 more for every letter it meets: it pays to cast it close to the edge.",
+  "Scrivi una parola che parta dal tuo ponte {b} e arrivi a {r}, del Mago Rosso: per esempio {w} in verticale, la {x} e la {e} ci sono già. Poi premi «Attacca», «Conferma» e tocca la lettera da cui lanciare: il numero è il danno previsto.": "Write a word that starts from your bridge {b} and reaches {r}, the Red Mage's word: for example {w} down, the {x} and the {e} are already there. Then press “Attack”, “Confirm” and tap the letter to cast from: the number is the expected damage.",
+  "La mossa è valida ma non colpisce: la parola deve entrare nel Sanctum nemico e prima di «Conferma» devi premere «Attacca».": "The move is valid but doesn't strike: the word must enter the enemy Sanctum and you must press “Attack” before “Confirm”.",
+  "Colpito! Il Mago Rosso perde i Punti Vita del danno. Dopo il lancio la parola si consuma: sparisce, tranne le lettere che reggono altre parole.": "A hit! The Red Mage loses Life Points equal to the damage. Once cast, the word is spent: it vanishes, except for letters that hold up other words.",
+  "Lo Scudo": "The Shield",
+  "Anche il Mago Rosso ti attaccherà. Per difenderti consacri uno Scudo: una parola scritta tutta sulla riga del bordo del tuo Sanctum, quella più in basso.": "The Red Mage will attack you too. To defend yourself you consecrate a Shield: a word written entirely on the edge row of your Sanctum, the bottom one.",
+  "La resistenza dello Scudo è il suo punteggio. Ogni incantesimo diretto a te deve attraversarlo: se è più debole viene assorbito, se è più forte lo disintegra e prosegue con la potenza che resta. Lo Scudo perde 1 a ogni tuo turno; ne puoi avere al massimo 2.": "A Shield's resistance is its score. Every spell aimed at you must pass through it: if the spell is weaker it is absorbed, if stronger it shatters the Shield and goes on with the power left. The Shield loses 1 every turn of yours; you can have at most 2.",
+  "Scrivi una parola sulla riga più in basso, per esempio {w}, premi «Consacra» e poi «Conferma».": "Write a word on the bottom row, for example {w}, press “Consecrate” and then “Confirm”.",
+  "La parola è valida ma non è uno Scudo: va scritta tutta sulla riga più in basso, e prima di «Conferma» devi premere «Consacra».": "The word is valid but it isn't a Shield: it must be written entirely on the bottom row, and you must press “Consecrate” before “Confirm”.",
+  "Il tuo Scudo è pronto: la riga a strisce mostra dove protegge. Con due Scudi le resistenze si sommano.": "Your Shield is ready: the striped row shows where it protects. With two Shields their resistances add up.",
+  "Il Grande Falò": "The Great Bonfire",
+  "Il Mago Rosso ha uno Scudo, {s}, sulla riga più in alto: fermerebbe i tuoi attacchi. Il Grande Falò lo brucia tutto, qualunque sia la sua resistenza.": "The Red Mage has a Shield, {s}, on the top row: it would stop your attacks. The Great Bonfire burns it whole, whatever its resistance.",
+  "Per usarlo scrivi una parola che allunghi o incroci lo Scudo, collegata alle tue parole, e premi «Falò». Si usa una volta ogni 3 turni e brucia solo gli Scudi.": "To use it, write a word that extends or crosses the Shield, connected to your words, and press “Bonfire”. It can be used once every 3 turns and burns only Shields.",
+  "Metti una {x} tra la {o} di {s} e la {e} di {a}: si forma {w}, che incrocia lo Scudo ed è collegata alle tue parole. Premi «Falò» e poi «Conferma».": "Put an {x} between the {o} of {s} and the {e} of {a}: it makes {w}, which crosses the Shield and is connected to your words. Press “Bonfire” and then “Confirm”.",
+  "La mossa è valida, ma lo Scudo è ancora lì: la parola deve incrociarlo o allungarlo, e prima di «Conferma» devi premere «Falò».": "The move is valid, but the Shield is still there: the word must cross or extend it, and you must press “Bonfire” before “Confirm”.",
+  "Lo Scudo è bruciato e la strada verso il Mago Rosso è di nuovo libera. Il Falò torna pronto dopo 3 turni.": "The Shield has burned and the way to the Red Mage is clear again. The Bonfire is ready again after 3 turns.",
+  "Lettere difficili": "Awkward letters",
+  "A volte il Grimorio si riempie di lettere scomode. Al posto di scrivere una parola puoi usare due incantesimi; tutti e due prendono il posto della mossa, quindi poi il turno passa.": "Sometimes your Grimoire fills up with awkward letters. Instead of writing a word you can use two spells; both take the place of your move, so afterwards the turn passes.",
+  "Trasformazione: una lettera pesante (da 8 punti in su) diventa una che vale al massimo la metà, e resta quella nuova. Premi «Trasforma», scegli la lettera nuova per la {q} e conferma.": "Transformation: a heavy letter (worth 8 points or more) becomes one worth at most half as much, and the new letter stays. Press “Transform”, choose the new letter for the {q} and confirm.",
+  "Per questo esercizio usa «Trasforma».": "For this exercise use “Transform”.",
+  "Alchimia: scarti le lettere che non ti servono e peschi dalla Sacca fino a tornare a 7. Premi «Alchimia», tocca le lettere da cambiare e poi «Cambia».": "Alchemy: you discard the letters you don't need and draw from the Bag back up to 7. Press “Alchemy”, tap the letters to change and then “Change”.",
+  "Per questo esercizio usa «Alchimia».": "For this exercise use “Alchemy”.",
+  "Perfetto! Ora conosci tutte le mosse di Grimorio.": "Perfect! Now you know all the moves in Grimorio.",
+  "Vince chi porta l'avversario a 0 Punti Vita.": "Whoever brings their opponent down to 0 Life Points wins.",
+  "Le parole che non lanci fanno da ponte o da ostacolo e perdono 1 di Stabilità a ogni tuo turno: prima o poi si spengono.": "Words you don't cast act as bridges or obstacles and lose 1 Stability every turn of yours: sooner or later they fade.",
+  "Tocca una lettera sul campo per vedere a quali parole appartiene e quanto dura ancora.": "Tap a letter on the board to see which words it belongs to and how long it will last.",
+  "Se ti blocchi, «Suggerisci» ti propone una mossa in cambio di 3 Punti Vita.": "If you get stuck, “Hint” suggests a move in exchange for 3 Life Points.",
+  "Lezione {n} di {m}: {t}": "Lesson {n} of {m}: {t}",
+  "Comincia": "Start",
+  "Sei pronto!": "You're ready!",
+  "Lezione superata": "Lesson complete",
+  "Gioca contro il computer (facile)": "Play the computer (easy)",
+  "Torna alle partite": "Back to your games",
+  "Lezione successiva": "Next lesson",
+  "Resta qui": "Stay here",
+  "Ora scegli la lettera nuova e conferma.": "Now choose the new letter and confirm.",
+  "Ho scelto le lettere più scomode: tocca «Cambia».": "I've picked the most awkward letters: tap “Change”.",
+  "Non hai più le lettere dell'esempio: tocca «Ricomincia».": "You no longer have the example's letters: tap “Restart”.",
+  "Ecco {w}: tocca «Conferma» e poi la lettera da cui lanciare.": "Here's {w}: tap “Confirm” and then the letter to cast from.",
+  "Ecco {w}: tocca «Conferma».": "Here's {w}: tap “Confirm”.",
+  "Mostrami come": "Show me how",
+  "Rileggi": "Read again",
+  "Ricomincia": "Restart",
+  "Fine": "Finish",
+  "Salta": "Skip",
+  "passo {a} di {b}": "step {a} of {b}",
+  "Impara a giocare": "Learn to play",
+  "Lezioni brevi contro un avversario fermo: non contano come partite.": "Short lessons against an opponent who stays still: they don't count as games.",
+  "Prima volta a Grimorio?": "New to Grimorio?",
+  "Impara a giocare in {n} lezioni brevi: scrivi, costruisci il Ponte, attacca e difenditi.": "Learn to play in {n} short lessons: write, build the Bridge, attack and defend.",
+  "Inizia il tutorial": "Start the tutorial",
+  "No, grazie": "No, thanks",
   "Semplificate (s3)": "Simplified (s3)",
   "Regole in breve (s3)": "Rules at a glance (s3)",
   "Collegamento Magico: una catena di parole dal tuo Sanctum fino a una parola tutta nella Terra di Mezzo che tocca il Passo Arcano (la riga dorata). Con il Collegamento attivo puoi entrare nel Sanctum nemico con una parola collegata al tuo ponte e agganciata a una parola dell'avversario.": "Magic Link: a chain of words from your Sanctum to a word entirely in the Midlands that touches the Arcane Pass (the golden row). With the Link active you can enter the enemy Sanctum with a word connected to your bridge and hooked onto one of your opponent's words.",
@@ -1037,6 +1109,7 @@ function stopAnim() { animTimers.forEach(clearTimeout); animTimers = []; anim = 
 function S() { return cur && cur.data && cur.data.s; }
 function mySeat() {
   const s = S(); if (!s) return null;
+  if (cur.tut) return "A";
   const a = s.seats.A && s.seats.A.tok === MYID, b = s.seats.B && s.seats.B.tok === MYID;
   if (a && b) return s.turn;
   return a ? "A" : b ? "B" : null;
@@ -1092,6 +1165,10 @@ function renderLobby() {
       h("p", { class: "sub", text: tr("Duelli di parole tra due maghi. Scrivi incantesimi nel tuo Sanctum, costruisci un ponte fino al Passo Arcano e invadi il Sanctum nemico.") })),
     connMsg ? h("p", { class: "note", text: connMsg }) : null,
     CANWRITE === false ? h("p", { class: "note", text: tr("Puoi guardare le partite ma non giocare: chiedi al proprietario di invitarti come Editor.") }) : null,
+    tutStato().visto ? null : h("div", { class: "card tut-invito" },
+      h("h2", { text: tr("Prima volta a Grimorio?") }),
+      h("p", { class: "note", text: tr("Impara a giocare in {n} lezioni brevi: scrivi, costruisci il Ponte, attacca e difenditi.", { n: TUT_LEZIONI.length }) }),
+      h("div", { class: "row" }, h("button", { class: "btn primary", onclick: () => openTutorial(0), text: tr("Inizia il tutorial") }), h("button", { class: "btn link", onclick: () => { tutSegna("visto", true); render(); }, text: tr("No, grazie") }))),
     h("div", { class: "card" },
       h("h2", { text: tr("Nuova partita") }),
       h("label", { class: "field", for: "nome" }, tr("Il tuo nome di mago"), name),
@@ -1108,7 +1185,7 @@ function renderLobby() {
       ids.length ? h("div", { class: "gamelist" }, ids.map(id => gameItem(id, games[id]))) : h("p", { class: "note", text: conn === "collego" ? tr("Carico le partite…") : tr("Nessuna partita. Creane una qui sopra.") })),
     h("details", null, h("summary", { text: tr("Come sfidare qualcuno a distanza") }),
       h("p", { class: "note", style: "margin-top:8px", text: tr("Condividi questa pagina dal menu di claude.ai invitando l'avversario per email come Editor. Crea una partita: l'avversario la apre dall'elenco e tocca «Siediti come Mago Rosso». Ognuno gioca il proprio turno quando può; la partita si aggiorna da sola.") })),
-    h("div", { class: "row" }, h("button", { class: "btn link", onclick: showRules, text: tr("Regole in breve") }), h("button", { class: "btn link", onclick: showExplorer, text: tr("Esplora il dizionario") })),
+    h("div", { class: "row" }, h("button", { class: "btn link", onclick: showRules, text: tr("Regole in breve") }), h("button", { class: "btn link", onclick: showExplorer, text: tr("Esplora il dizionario") }), h("button", { class: "btn link", onclick: showTutorial, text: tr("Impara a giocare") })),
     h("p", { class: "note fonte" },
       tr("Grimorio è software libero: "),
       h("a", { href: "https://github.com/t0sc4n/grimorio", target: "_blank", rel: "noopener", text: tr("codice sorgente") }),
@@ -1415,6 +1492,7 @@ function onDragEnd() {
 function placed() { return ui.pending.map(p => ({ r: p.r, c: p.c, l: p.l })); }
 function opts() { return { falo: ui.mode === "falo", consacra: ui.mode === "consacra", attacca: ui.mode === "attacca" }; }
 async function commit(newS) {
+  if (cur && cur.tut) return tutMossa(newS);
   ui.busy = true; render();
   const data = Object.assign({}, cur.data, { s: newS, updated: Date.now() });
   try { await writeGame(cur.id, data); }
@@ -1719,6 +1797,202 @@ function showRules() {
     h("li", { text: tr("Toccando una lettera sulla griglia vedi a quali parole appartiene, il loro tipo e quanto durano ancora.") }))]);
 }
 
+// ---------- tutorial: lezioni giocabili per chi comincia, tutte sul dispositivo (non passano dal server) ----------
+// TUTORIAL-DATI-INIZIO (provato in Node da prototipo/strumenti/prova_tutorial.js: non usare qui funzioni dell'interfaccia)
+// Tavole delle lezioni per lingua delle parole. parole: [mago, parola, riga, colonna, verso, scudo?]
+// verso "h" da sinistra a destra, "v" dall'alto in basso come la vede chi l'ha scritta (per il Blu le righe scendono).
+// Il giocatore è sempre il Mago Blu (A): il suo Sanctum sono le righe 0-2, il bordo è la riga 0; il Passo Arcano è la riga 5.
+// sol: la mossa di esempio di «Mostrami come»; x: i nomi che compaiono nei testi ({w}, {b}…).
+const TUT_TAVOLE = {
+  it: {
+    prima: { mano: "MARESOL", parole: [], primo: true, sol: { w: "MARE", r: 1, c: 3, dir: "h" }, x: { w: "MARE" } },
+    ponte: { mano: "MRETNIO", parole: [["A", "AMORE", 5, 5, "v"], ["B", "FUOCO", 9, 3, "h"]], sol: { w: "MARE", r: 5, c: 4, dir: "h" }, x: { v: "AMORE", l: "A", w: "MARE" } },
+    attacco: { mano: "PADINTO", parole: [["A", "AMORE", 5, 5, "v"], ["A", "MARE", 5, 4, "h"], ["B", "ROSA", 9, 5, "h"], ["B", "LAGO", 10, 0, "h"]],
+      sol: { w: "SPADE", r: 9, c: 7, dir: "v", modo: "attacca" }, x: { w: "SPADE", b: "MARE", r: "ROSA", x: "S", e: "E" } },
+    scudo: { mano: "SOLECIT", parole: [["A", "AMORE", 5, 5, "v"], ["A", "MARE", 5, 4, "h"], ["B", "ROSA", 9, 5, "h"], ["B", "LAGO", 10, 0, "h"]],
+      sol: { w: "SOLE", r: 0, c: 0, dir: "h", modo: "consacra" }, x: { w: "SOLE" } },
+    falo: { mano: "RTISONC", parole: [["A", "AMORE", 5, 5, "v"], ["A", "MARE", 5, 4, "h"], ["A", "PANE", 8, 7, "v"], ["A", "APE", 8, 6, "h"], ["B", "FUOCO", 10, 6, "h", true], ["B", "LAGO", 9, 0, "h"]],
+      sol: { w: "ORE", r: 10, c: 8, dir: "v", modo: "falo" }, x: { s: "FUOCO", x: "R", o: "O", e: "E", a: "APE", w: "ORE" } },
+    lettere: { parole: [["A", "AMORE", 5, 5, "v"], ["A", "MARE", 5, 4, "h"], ["B", "ROSA", 9, 5, "h"]],
+      passi: [{ mano: "QAEIONT", sol: { trasf: "Q" } }, { mano: "ZUUIIHV", sol: { alch: "ZUUHV" } }], x: { q: "Q" } }
+  },
+  en: {
+    prima: { mano: "STONEAR", parole: [], primo: true, sol: { w: "STONE", r: 1, c: 3, dir: "h" }, x: { w: "STONE" } },
+    ponte: { mano: "STREMOP", parole: [["A", "ALONE", 5, 5, "v"], ["B", "FIRE", 9, 3, "h"]], sol: { w: "STAR", r: 5, c: 3, dir: "h" }, x: { v: "ALONE", l: "A", w: "STAR" } },
+    attacco: { mano: "IGELNSO", parole: [["A", "ALONE", 5, 5, "v"], ["A", "STAR", 5, 3, "h"], ["B", "BOAT", 9, 3, "h"], ["B", "MOON", 10, 7, "h"]],
+      sol: { w: "TIGER", r: 9, c: 6, dir: "v", modo: "attacca" }, x: { w: "TIGER", b: "STAR", r: "BOAT", x: "T", e: "R" } },
+    scudo: { mano: "ROSETIN", parole: [["A", "ALONE", 5, 5, "v"], ["A", "STAR", 5, 3, "h"], ["B", "BOAT", 9, 3, "h"], ["B", "MOON", 10, 7, "h"]],
+      sol: { w: "ROSE", r: 0, c: 0, dir: "h", modo: "consacra" }, x: { w: "ROSE" } },
+    falo: { mano: "RNTISCO", parole: [["A", "ALONE", 5, 5, "v"], ["A", "STAR", 5, 3, "h"], ["A", "TEAR", 8, 6, "v"], ["A", "ATE", 8, 5, "h"], ["B", "MOON", 10, 5, "h", true], ["B", "FIRE", 9, 0, "h"]],
+      sol: { w: "ORE", r: 10, c: 7, dir: "v", modo: "falo" }, x: { s: "MOON", x: "R", o: "O", e: "E", a: "ATE", w: "ORE" } },
+    lettere: { parole: [["A", "ALONE", 5, 5, "v"], ["A", "STAR", 5, 3, "h"], ["B", "BOAT", 9, 3, "h"]],
+      passi: [{ mano: "QAEIONT", sol: { trasf: "Q" } }, { mano: "JUUIIVX", sol: { alch: "JUUVX" } }], x: { q: "Q" } }
+  }
+};
+// Le lezioni: testi in italiano (si traducono con tr), un passo o più; meta(prima, dopo) dice se la mossa è quella chiesta.
+const TUT_LEZIONI = [
+  { id: "prima", titolo: "La prima parola",
+    intro: ["Sei il Mago Blu. Le tre righe azzurre in basso sono il tuo Sanctum; quelle rosse in alto sono il Sanctum del Mago Rosso. In mezzo c'è la Terra di Mezzo, attraversata dalla riga dorata del Passo Arcano.",
+      "Le lettere in fondo sono il tuo Grimorio: il numero piccolo è il loro valore. Una parola vale la somma delle sue lettere."],
+    passi: [{ testo: "Scrivi una parola nel tuo Sanctum: tocca una lettera del Grimorio, poi una casella, e così per le altre lettere. Quando la parola è giusta premi «Conferma». Per esempio {w}, in orizzontale.",
+      meta: (a, b) => !!(b.last && b.last.kind === "parola"), quasi: "Scrivi una parola nel tuo Sanctum e premi «Conferma»." }],
+    bravo: "Ottimo, la tua prima parola! Dopo ogni mossa peschi dalla Sacca fino a tornare a 7 lettere. Al primo turno si scrive solo nel proprio Sanctum; dopo puoi crescere verso il centro, sempre collegato alle tue parole." },
+  { id: "ponte", titolo: "Il Ponte",
+    intro: ["Per colpire il Mago Rosso devi arrivare al suo Sanctum. Prima serve il Ponte (il Collegamento Magico): una catena di parole che parte dal tuo Sanctum e arriva a una parola scritta tutta nella Terra di Mezzo che tocca il Passo Arcano, la riga dorata.",
+      "La tua parola {v} parte dal Sanctum e arriva alla riga dorata, ma da sola non basta: non è tutta nella Terra di Mezzo."],
+    passi: [{ testo: "Scrivi sulla riga dorata una parola che usi la {l} di {v}, per esempio {w}. Le tue parole verticali si leggono dall'alto in basso, come le vedi tu.",
+      meta: (a, b) => G.bridgeActive(b, "A"), quasi: "La parola va bene, ma il Ponte non è ancora attivo: deve stare tutta nella Terra di Mezzo, toccare la riga dorata ed essere collegata alle tue parole." }],
+    bravo: "Il Ponte è attivo: lo vedi dal segno «✦ Ponte attivo» accanto al tuo nome. Se l'avversario lo spezza, devi ricostruirlo prima di attaccare di nuovo." },
+  { id: "attacco", titolo: "L'attacco",
+    intro: ["Con il Ponte attivo puoi entrare nel Sanctum nemico con una parola collegata al tuo ponte e agganciata a una parola del Mago Rosso.",
+      "La potenza dell'attacco è il punteggio della parola. L'incantesimo corre verso il bordo del Sanctum nemico e perde 1 per ogni casella e 1 in più per ogni lettera che incontra: conviene lanciarlo da vicino al bordo."],
+    passi: [{ testo: "Scrivi una parola che parta dal tuo ponte {b} e arrivi a {r}, del Mago Rosso: per esempio {w} in verticale, la {x} e la {e} ci sono già. Poi premi «Attacca», «Conferma» e tocca la lettera da cui lanciare: il numero è il danno previsto.",
+      meta: (a, b) => b.hp.B < a.hp.B, quasi: "La mossa è valida ma non colpisce: la parola deve entrare nel Sanctum nemico e prima di «Conferma» devi premere «Attacca»." }],
+    bravo: "Colpito! Il Mago Rosso perde i Punti Vita del danno. Dopo il lancio la parola si consuma: sparisce, tranne le lettere che reggono altre parole." },
+  { id: "scudo", titolo: "Lo Scudo",
+    intro: ["Anche il Mago Rosso ti attaccherà. Per difenderti consacri uno Scudo: una parola scritta tutta sulla riga del bordo del tuo Sanctum, quella più in basso.",
+      "La resistenza dello Scudo è il suo punteggio. Ogni incantesimo diretto a te deve attraversarlo: se è più debole viene assorbito, se è più forte lo disintegra e prosegue con la potenza che resta. Lo Scudo perde 1 a ogni tuo turno; ne puoi avere al massimo 2."],
+    passi: [{ testo: "Scrivi una parola sulla riga più in basso, per esempio {w}, premi «Consacra» e poi «Conferma».",
+      meta: (a, b) => Object.keys(b.words).some(id => b.words[id].o === "A" && b.words[id].consacrata), quasi: "La parola è valida ma non è uno Scudo: va scritta tutta sulla riga più in basso, e prima di «Conferma» devi premere «Consacra»." }],
+    bravo: "Il tuo Scudo è pronto: la riga a strisce mostra dove protegge. Con due Scudi le resistenze si sommano." },
+  { id: "falo", titolo: "Il Grande Falò",
+    intro: ["Il Mago Rosso ha uno Scudo, {s}, sulla riga più in alto: fermerebbe i tuoi attacchi. Il Grande Falò lo brucia tutto, qualunque sia la sua resistenza.",
+      "Per usarlo scrivi una parola che allunghi o incroci lo Scudo, collegata alle tue parole, e premi «Falò». Si usa una volta ogni 3 turni e brucia solo gli Scudi."],
+    passi: [{ testo: "Metti una {x} tra la {o} di {s} e la {e} di {a}: si forma {w}, che incrocia lo Scudo ed è collegata alle tue parole. Premi «Falò» e poi «Conferma».",
+      meta: (a, b) => !!(b.last && b.last.type === "falo"), quasi: "La mossa è valida, ma lo Scudo è ancora lì: la parola deve incrociarlo o allungarlo, e prima di «Conferma» devi premere «Falò»." }],
+    bravo: "Lo Scudo è bruciato e la strada verso il Mago Rosso è di nuovo libera. Il Falò torna pronto dopo 3 turni." },
+  { id: "lettere", titolo: "Lettere difficili",
+    intro: ["A volte il Grimorio si riempie di lettere scomode. Al posto di scrivere una parola puoi usare due incantesimi; tutti e due prendono il posto della mossa, quindi poi il turno passa."],
+    passi: [{ testo: "Trasformazione: una lettera pesante (da 8 punti in su) diventa una che vale al massimo la metà, e resta quella nuova. Premi «Trasforma», scegli la lettera nuova per la {q} e conferma.",
+      meta: (a, b) => !!(b.last && b.last.kind === "trasforma"), quasi: "Per questo esercizio usa «Trasforma»." },
+      { testo: "Alchimia: scarti le lettere che non ti servono e peschi dalla Sacca fino a tornare a 7. Premi «Alchimia», tocca le lettere da cambiare e poi «Cambia».",
+      meta: (a, b) => !!(b.last && b.last.kind === "alchimia"), quasi: "Per questo esercizio usa «Alchimia»." }],
+    bravo: "Perfetto! Ora conosci tutte le mosse di Grimorio." }
+];
+// costruisce la partita di una lezione (la cfg deve essere già applicata con G.applyCfg)
+function tutPartita(i, lingua, io) {
+  const L = TUT_LEZIONI[i], T = TUT_TAVOLE[lingua][L.id];
+  let seme = 7 + i;
+  const s = G.newGame(() => { seme = (seme * 16807) % 2147483647; return seme / 2147483647; });
+  s.seats.A = io; s.seats.B = { tok: "tutorial", nome: "Mago Rosso", cpu: true };
+  s.first = { A: !T.primo ? false : true, B: !T.primo ? false : true };
+  for (const [p, w, r, c, dir, scudo] of T.parole) {
+    const dr = dir === "v" ? (p === "A" ? -1 : 1) : 0, dc = dir === "h" ? 1 : 0, cells = [];
+    let base = 0;
+    for (let j = 0; j < w.length; j++) {
+      const k = G.key(r + dr * j, c + dc * j);
+      if (!s.tiles[k]) s.tiles[k] = { l: w[j], o: p };
+      cells.push(k); base += G.VAL[w[j]];
+    }
+    const id = "w" + s.nextId++;
+    s.words[id] = { id, o: p, text: w, type: scudo ? "difesa" : "neutra", el: null, cells, score: base, base, stab: base, max: base };
+    if (scudo) s.words[id].consacrata = true;
+  }
+  s.hands.A = (T.mano || T.passi[0].mano).split("");
+  return s;
+}
+const TUT_FINE = ["Vince chi porta l'avversario a 0 Punti Vita.",
+  "Le parole che non lanci fanno da ponte o da ostacolo e perdono 1 di Stabilità a ogni tuo turno: prima o poi si spengono.",
+  "Tocca una lettera sul campo per vedere a quali parole appartiene e quanto dura ancora.",
+  "Se ti blocchi, «Suggerisci» ti propone una mossa in cambio di 3 Punti Vita."];
+// TUTORIAL-DATI-FINE
+function tutStato() { return store.get("grimorio-tutorial", {}); }
+function tutSegna(k, v) { const t = tutStato(); t[k] = v; store.set("grimorio-tutorial", t); }
+function tutX() { return TUT_TAVOLE[cur.tut.lingua][TUT_LEZIONI[cur.tut.i].id].x || {}; }
+function tutTitolo(i) { return tr("Lezione {n} di {m}: {t}", { n: i + 1, m: TUT_LEZIONI.length, t: tr(TUT_LEZIONI[i].titolo) }); }
+function openTutorial(i) {
+  closeSheet(); hideToast(); stopAnim();
+  tutSegna("visto", true);
+  const lingua = LANG === "en" ? "en" : "it";
+  G.applyCfg(Object.assign({}, G.PRESETS.s3, { hp: 30, dizionari: [lingua] }));
+  usaDiz([lingua]);
+  const s = tutPartita(i, lingua, { tok: MYID || "tutorial-io", nome: myName() || NOMI.A });
+  ui = freshUi();
+  cur = { id: "tutorial", tut: { i, passo: 0, fatto: false, lingua }, data: { id: "tutorial", s, updated: Date.now() } };
+  render(); window.scrollTo(0, 0);
+  tutIntro();
+}
+function tutIntro() {
+  const L = TUT_LEZIONI[cur.tut.i], x = tutX();
+  sheet(tutTitolo(cur.tut.i), L.intro.map(p => h("p", { text: tr(p, x) })).concat(h("p", { class: "tut-passo", text: tr(L.passi[cur.tut.passo].testo, x) })),
+    [h("button", { class: "btn primary", onclick: closeSheet, text: tr("Comincia") })]);
+}
+// la mossa del giocatore (già calcolata dal motore): se è quella chiesta si va avanti, altrimenti si spiega e si resta com'eri
+function tutMossa(newS) {
+  if (!newS || !cur || !cur.tut) return;
+  const t = cur.tut, L = TUT_LEZIONI[t.i], prev = S();
+  if (!t.fatto && !L.passi[t.passo].meta(prev, newS)) { ui.launch = null; render(); toast(tr(L.passi[t.passo].quasi), true); return; }
+  const s = JSON.parse(JSON.stringify(newS));
+  s.turn = "A";  // il Mago Rosso non gioca: tocca di nuovo a te
+  let finita = false;
+  if (!t.fatto) {
+    if (t.passo + 1 < L.passi.length) { t.passo++; s.hands.A = TUT_TAVOLE[t.lingua][L.id].passi[t.passo].mano.split(""); }
+    else { t.fatto = finita = true; const f = tutStato().fatte || []; if (!f.includes(L.id)) tutSegna("fatte", f.concat(L.id)); }
+  }
+  const seen = store.get("grimorio-visto", {}); delete seen[cur.id]; store.set("grimorio-visto", seen);  // così l'animazione parte sempre
+  onGameData({ id: cur.id, s, updated: Date.now() }, true);
+  // il riepilogo arriva poco dopo l'impatto dell'attacco o alla fine del Falò
+  if (finita) { const tm = attackTiming(s.last); setTimeout(() => { if (cur && cur.tut === t) tutBravo(); }, tm ? (tm.impactAt ? tm.impactAt + 1500 : tm.totalMs + 300) : 600); }
+}
+// le mosse inviate come al server (versione online): le calcola il motore qui
+function tutEsegui(m) {
+  const s = S();
+  const r = m.kind === "play" ? G.play(s, "A", m.placed, m.opts) : m.kind === "alchimia" ? G.alchimia(s, "A", Math.random, m.letters || undefined) : m.kind === "trasforma" ? G.trasforma(s, "A", m.da, m.a, Math.random) : G.pass(s, "A");
+  if (!r.ok) { toast(r.err, true); return null; }
+  return r.state;
+}
+function tutBravo() {
+  const i = cur.tut.i, ultima = i + 1 >= TUT_LEZIONI.length;
+  const body = [h("p", { text: tr(TUT_LEZIONI[i].bravo, tutX()) })];
+  if (ultima) body.push(h("ul", null, TUT_FINE.map(p => h("li", { text: tr(p) }))));
+  sheet(ultima ? tr("Sei pronto!") : tr("Lezione superata"), body, ultima
+    ? [h("button", { class: "btn primary", onclick: tutGioca, text: tr("Gioca contro il computer (facile)") }), h("button", { class: "btn", onclick: () => { closeSheet(); leaveGame(); }, text: tr("Torna alle partite") })]
+    : [h("button", { class: "btn primary", onclick: () => openTutorial(i + 1), text: tr("Lezione successiva") }), h("button", { class: "btn", onclick: closeSheet, text: tr("Resta qui") })]);
+}
+function tutGioca() {
+  const lingua = cur.tut.lingua;
+  closeSheet(); leaveGame();
+  createGame(REGOLE.s3.def, false, "facile", "s3", [lingua]);
+}
+// «Mostrami come»: mette sul campo la mossa di esempio, da confermare
+function tutMostra() {
+  const s = S(), t = cur.tut, T = TUT_TAVOLE[t.lingua][TUT_LEZIONI[t.i].id], sol = (T.passi ? T.passi[t.passo] : T).sol, hand = s.hands.A;
+  ui = Object.assign(freshUi(), { order: ui.order });
+  if (sol.trasf) { ui.trasf = { i: hand.indexOf(sol.trasf), a: null }; render(); return toast(tr("Ora scegli la lettera nuova e conferma.")); }
+  if (sol.alch) { const used = new Set(); ui.alch = sol.alch.split("").map(l => { const j = hand.findIndex((x, k) => x === l && !used.has(k)); used.add(j); return j; }).filter(j => j >= 0); render(); return toast(tr("Ho scelto le lettere più scomode: tocca «Cambia».")); }
+  const dr = sol.dir === "v" ? -1 : 0, dc = sol.dir === "h" ? 1 : 0, used = new Set();
+  for (let j = 0; j < sol.w.length; j++) {
+    const r = sol.r + dr * j, c = sol.c + dc * j;
+    if (s.tiles[G.key(r, c)]) continue;
+    const hi = hand.findIndex((l, k) => l === sol.w[j] && !used.has(k));
+    if (hi < 0) { ui.pending = []; render(); return toast(tr("Non hai più le lettere dell'esempio: tocca «Ricomincia»."), true); }
+    used.add(hi); ui.pending.push({ r, c, l: sol.w[j], hi });
+  }
+  ui.mode = sol.modo || null;
+  render();
+  toast(sol.modo === "attacca" ? tr("Ecco {w}: tocca «Conferma» e poi la lettera da cui lanciare.", { w: sol.w }) : tr("Ecco {w}: tocca «Conferma».", { w: sol.w }));
+}
+function tutCard() {
+  const t = cur.tut, L = TUT_LEZIONI[t.i], ultima = t.i + 1 >= TUT_LEZIONI.length;
+  const btns = [];
+  if (!t.fatto) btns.push(h("button", { class: "btn small", disabled: !myTurn(), onclick: tutMostra, text: tr("Mostrami come") }));
+  btns.push(h("button", { class: "btn small", onclick: tutIntro, text: tr("Rileggi") }));
+  btns.push(h("button", { class: "btn small", onclick: () => openTutorial(t.i), text: tr("Ricomincia") }));
+  if (t.fatto) btns.push(h("button", { class: "btn small primary", onclick: () => ultima ? tutBravo() : openTutorial(t.i + 1), text: tr(ultima ? tr("Fine") : tr("Lezione successiva")) }));
+  else if (!ultima) btns.push(h("button", { class: "btn small link", onclick: () => openTutorial(t.i + 1), text: tr("Salta") }));
+  return h("div", { class: "guide gold tut", role: "note" },
+    h("span", { class: "g-ico", "aria-hidden": "true", text: t.fatto ? "✓" : "✦" }),
+    h("div", { class: "g-body" },
+      h("strong", { class: "g-title", text: tutTitolo(t.i) + (L.passi.length > 1 && !t.fatto ? " · " + tr("passo {a} di {b}", { a: t.passo + 1, b: L.passi.length }) : "") }),
+      h("span", { class: "g-text", text: t.fatto ? tr(L.bravo, tutX()) : tr(L.passi[t.passo].testo, tutX()) }),
+      h("div", { class: "tut-btns" }, btns)));
+}
+function showTutorial() {
+  const fatte = tutStato().fatte || [];
+  sheet(tr("Impara a giocare"), [h("p", { class: "note", text: tr("Lezioni brevi contro un avversario fermo: non contano come partite.") }),
+    h("div", { class: "tut-lista" }, TUT_LEZIONI.map((L, i) => h("button", { class: "btn", onclick: () => openTutorial(i), text: (fatte.includes(L.id) ? "✓ " : (i + 1) + ". ") + tr(L.titolo) })))]);
+}
+
 // ---------- disegno della partita ----------
 function previewLine() {
   const s = S(), p = mySeat();
@@ -1962,7 +2236,7 @@ function renderGame() {
   const Gm = document.getElementById("game");
   const s = S();
   if (!s) { Gm.replaceChildren(h("div", { class: "topbar" }, h("button", { class: "btn small", onclick: leaveGame, text: tr("← Partite") })), h("p", { class: "note", text: tr("Carico la partita…") })); return; }
-  const me = mySeat(), view = viewSeat(), opp = G.enemy(view), top = topSeat();
+  const me = mySeat(), view = viewSeat(), opp = G.enemy(view), top = topSeat(), tut = cur.tut;
   const both = s.seats.A && s.seats.B && s.seats.A.tok === s.seats.B.tok && s.seats.A.tok === MYID;
   // stato
   let status, sub = "";
@@ -2019,10 +2293,10 @@ function renderGame() {
       actions.push(h("button", { class: "btn small", disabled: !pes.length, title: pes.length ? "" : tr("Nessuna lettera pesante nel Grimorio (da {n} punti in su).", { n: trasfMin() }), onclick: () => { ui.trasf = { i: pes.length === 1 ? pes[0] : null, a: null }; ui.sel = null; render(); }, text: tr("Trasforma") }));
     }
     const costo = (s.cfg && s.cfg.costoSuggerimento) || 3;
-    actions.push(ui.hintConfirm
+    if (!tut) actions.push(ui.hintConfirm
       ? h("button", { class: "btn small danger", onclick: () => { ui.hintConfirm = false; askHint(); }, text: tr("Sì, suggerisci (−{n} PV)", { n: costo }) })
       : h("button", { class: "btn small", disabled: hintBusy || s.hp[mySeat()] <= costo, title: tr("Il computer ti propone la mossa migliore: costa {n} PV", { n: costo }), onclick: () => { ui.hintConfirm = true; render(); clearTimeout(confirmTimer); confirmTimer = setTimeout(() => { ui.hintConfirm = false; render(); }, 4000); }, text: tr(hintBusy ? tr("Ci penso…") : tr("Suggerisci")) }));
-    actions.push(ui.passConfirm
+    if (!tut) actions.push(ui.passConfirm
       ? h("button", { class: "btn small danger", onclick: doPass, text: tr("Sì, passa il turno") })
       : h("button", { class: "btn small", onclick: () => { ui.passConfirm = true; render(); clearTimeout(confirmTimer); confirmTimer = setTimeout(() => { ui.passConfirm = false; render(); }, 4000); }, text: tr("Passa") }));
   }
@@ -2058,12 +2332,13 @@ function renderGame() {
     pv ? h("p", { class: "preview" + (pv.err ? " err" : "") }, pv.text, pv.tipo ? h("span", { class: "tipo", text: " · " + pv.tipo }) : null) : (me && myTurn() ? h("p", { class: "preview" }, h("span", { class: "tipo", text: tr(ui.sel !== null ? tr("Ora tocca una casella del campo") : tr("Tocca una lettera, poi una casella")) })) : null),
     handEl,
     actions.length ? h("div", { class: "actions" }, actions) : null,
-    guide ? h("div", { class: "guide " + guide.tone, role: "note" },
+    tut ? tutCard() : guide ? h("div", { class: "guide " + guide.tone, role: "note" },
       h("span", { class: "g-ico", "aria-hidden": "true", text: guide.ico }),
       h("div", { class: "g-body" }, h("strong", { class: "g-title", text: guide.title }), h("span", { class: "g-text", text: guide.text }))) : null,
     h("div", { class: "actions" }, h("button", { class: "btn small solo-stretto", onclick: showExplorer, text: tr("Esplora il dizionario") })),
     dictState === "carico" && me ? h("p", { class: "note", style: "text-align:center", text: tr("Carico il dizionario ({n} parole)…", { n: dictLangs.reduce((n, l) => n + DIZ[l].parole, 0).toLocaleString(LANG) }) }) : null,
     h("details", { class: "card" }, h("summary", { text: tr("Cronaca della partita") }), h("div", { class: "log" }, s.log.slice().reverse().map(m => h("div", { text: G.testoLog(m, { A: seatName(s, "A"), B: seatName(s, "B") }) })))),
+    tut ? null :
     me ? (ui.delConfirm
       ? h("div", { class: "actions" }, h("button", { class: "btn small", onclick: () => { ui.delConfirm = false; render(); }, text: tr("Annulla") }), h("button", { class: "btn small danger", onclick: deleteGame, text: tr("Elimina per sempre") }))
       : h("div", { class: "actions" }, h("button", { class: "btn link", onclick: () => { ui.delConfirm = true; render(); }, text: tr("Elimina partita") }))) : null,

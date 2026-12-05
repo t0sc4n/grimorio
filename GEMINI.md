@@ -9,6 +9,7 @@
 - **Regole e storico del bilanciamento:** `regolamento_e_struttura.md` (versioni precedenti in `regolamento_e_struttura_v*.md`).
 - **Preset attivi:** `s3` (semplificate, predefinite dal 29/11/2026: come `s2`, ma la parola d'attacco deve essere anche collegata al proprio ponte, `aggancioLibero: "ponteE"`, e il Falò brucia solo le difese consacrate nemiche, `faloSoloDifese`). `s2` (semplificate, usate il 28/11/2026: come s1, ma consacrazione solo sulla riga del bordo con resistenza = punteggio, Trasformazione delle lettere pesanti, 30 PV; 35 proposti con più dizionari) e `v5f` (classiche con lessico elementale, solo con il solo dizionario italiano). `s1` (60 PV, consacrazione ×2 ovunque nel Sanctum) resta per le partite create prima.
 - **Mosse:** `play`, `alchimia`, `trasforma` (`{ da, a }`) e `pass`, in `G.play` / `G.alchimia` / `G.trasforma` / `G.pass`; il giocatore automatico le sceglie in `prototipo/ai.js`, `online/ai-core.js` e `prototipo/strumenti/sim.js`.
+- **Tutorial:** 6 lezioni giocabili (`TUT_LEZIONI`, tavole per lingua in `TUT_TAVOLE`, blocco `// TUTORIAL-DATI-INIZIO … FINE` in `prototipo/index.html`). La partita della lezione ha `cur.tut` e id `tutorial`: il giocatore è sempre il Blu (`mySeat()`), le mosse vanno a `tutMossa()` (prototipo: da `commit()`; online: da `sendMove()` con `tutEsegui()`), il Mago Rosso non gioca mai. Proposto al primo avvio (`grimorio-tutorial` nel localStorage: `visto`, `fatte`). Verifica: `node prototipo/strumenti/prova_tutorial.js [online/public/app.js]`.
 - **Livelli del computer:** `facile`, `medio`, `normale` (`LIVELLI_AI` in `prototipo/ai.js` e `online/ai-core.js`): il livello conosce solo una parte delle parole (`vocab`), vede parole fino a `maxLen` lettere e sceglie con imprecisione `noise`. Tarati con `sim.js` (`SIM_LIVELLI="normale,v0.35/l7/n2.5"`): con le regole s3, contro il normale il facile vince il 19%, il medio il 34% (facile: vocab 0.35, maxLen 7, noise 2.5; medio: vocab 0.5, maxLen 9, noise 2). Il suggerimento usa sempre il normale.
 
 ---
@@ -109,6 +110,10 @@ node server.js   # http://127.0.0.1:3077
 # Test motore (regole s1 e supporto bilingue — richiede parole.txt e words-en.txt in chiaro nella cartella passata)
 node prototipo/strumenti/test_s1.js online/public
 node prototipo/strumenti/test_inglese.js online/public
+
+# Lezioni del tutorial (parole, incroci, mosse di esempio in it/en)
+node prototipo/strumenti/prova_tutorial.js
+node prototipo/strumenti/prova_tutorial.js online/public/app.js
 
 # Controllo traduzioni UI
 python prototipo/strumenti/controlla_traduzioni.py prototipo/index.html

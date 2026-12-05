@@ -26,6 +26,8 @@ Come a Scarabeo, si scrivono parole su una griglia. Qui però le parole diventan
 | **Suggerisci mossa** | Il computer ti propone la mossa migliore al costo di 3 Punti Vita. Resta scritto nella cronaca. |
 | **A distanza** | 48 ore per turno. Allo scadere il turno passa; chi lo lascia scadere 2 volte di fila perde. |
 
+Chi gioca per la prima volta trova nella pagina iniziale il **tutorial** («Impara a giocare»): 6 lezioni brevi sulla vera griglia (prima parola, Ponte, attacco, Scudo, Grande Falò, Trasformazione e Alchimia), in italiano o in inglese. Le lezioni girano tutte sul dispositivo e non passano dal server.
+
 Si può giocare anche con le regole **classiche (v5f)**, dove il tipo di parola dipende da un lessico elementale: Fuoco, Gelo, Acqua, Terra.
 
 ## Lingue e dizionari
@@ -79,6 +81,8 @@ online/                      versione per il web, ospitata su una VPS
   Il prototipo è bilingue: i testi sono `tr("testo italiano")` e la traduzione inglese sta nella tabella `EN` (`patch_lingua_ui.py`). Gli script qui sopra avvolgono in `tr()` anche i testi propri della versione online, con le traduzioni in `lingua_comune.py`. Per vedere se è rimasto qualche testo non tradotto si usa `controlla_traduzioni.py`.
 
   Gli script sono pensati per i percorsi della cartella di lavoro, quindi usali come riferimento: le modifiche vanno fatte prima nel prototipo.
+
+  Il **tutorial** sta nella pagina: le tavole e i testi delle lezioni sono nel blocco `TUTORIAL-DATI` (i testi si traducono quando si mostrano, quindi `avvolgi()` li salta), le mosse passano per `tutMossa()` invece che per `commit()` / `sendMove()`. Dopo ogni modifica alle lezioni: `node prototipo/strumenti/prova_tutorial.js` (e con `online/public/app.js`) controlla parole, incroci e mosse di esempio in italiano e in inglese.
 
 ## Provare in locale
 

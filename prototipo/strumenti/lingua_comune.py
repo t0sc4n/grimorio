@@ -72,12 +72,16 @@ def chiavi(s=None):
     return k
 
 def avvolgi(testo, keys):
-    righe = testo.split("\n"); in_en = False
+    righe = testo.split("\n"); in_en = False; in_tut = False
     for i, r in enumerate(righe):
         if r.startswith("const EN = "): in_en = True
         if in_en:
             if r.startswith("}"): in_en = False
             continue
+        # i testi delle lezioni del tutorial si traducono quando si mostrano (tr(testo, x)), non al caricamento
+        if r.startswith("// TUTORIAL-DATI-INIZIO"): in_tut = True
+        if r.startswith("// TUTORIAL-DATI-FINE"): in_tut = False
+        if in_tut: continue
         if r.startswith(FUORI): continue
         def f(m, r=r):
             lit = m.group(1)
