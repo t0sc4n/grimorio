@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#13111d">
+<title>Grimorio · Amministrazione</title>
+<link rel="icon" href="/icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/fonts.css">
+<style>
+:root { --bg: #12101b; --panel: #1b1827; --panel2: #252136; --line: #383252; --text: #efeaf7; --muted: #a8a1c2;
+  --blu: #5b93ff; --rosso: #ff626a; --oro: #f0c05a; --tile: #efe3c6; --tile-ink: #2a2116; --ok: #86c96b;
+  --font-display: "Cinzel Decorative", Georgia, serif; --font-body: "Alegreya Sans", system-ui, sans-serif; }
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--text); font: 16px/1.4 var(--font-body); }
+main { max-width: 1100px; margin: 0 auto; padding: 16px; }
+header { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 14px; }
+h1 { font: 700 22px var(--font-display); color: var(--oro); margin: 0; flex: 1; }
+button, input { font: inherit; color: inherit; }
+button { background: var(--panel2); border: 1px solid var(--line); border-radius: 8px; padding: 6px 12px; cursor: pointer; }
+button:hover { border-color: var(--muted); }
+button.on { background: var(--oro); color: var(--tile-ink); border-color: var(--oro); font-weight: 700; }
+.muted { color: var(--muted); }
+.small { font-size: 13px; }
+.card { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 14px; }
+#login { max-width: 420px; margin: 60px auto; display: grid; gap: 10px; }
+#login input { background: var(--bg); border: 1px solid var(--line); border-radius: 8px; padding: 8px 10px; }
+.err { color: var(--rosso); }
+.stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; margin-bottom: 14px; }
+.stat .n { font-size: 28px; font-weight: 700; }
+.stat .l { color: var(--muted); font-size: 14px; }
+.tabs { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 10px; }
+.games { display: grid; gap: 8px; }
+.game { padding: 10px 14px; cursor: pointer; }
+.game .top { display: flex; gap: 10px; align-items: baseline; flex-wrap: wrap; }
+.game .who { font-weight: 700; flex: 1; min-width: 220px; }
+.blu { color: var(--blu); } .rosso { color: var(--rosso); }
+.dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: var(--ok); margin-left: 4px; vertical-align: middle; }
+.badge { display: inline-block; font-size: 12px; padding: 1px 8px; border-radius: 10px; background: var(--panel2); border: 1px solid var(--line); color: var(--muted); margin-right: 4px; }
+.badge.warn { color: var(--oro); border-color: var(--oro); }
+.hp { display: flex; gap: 10px; align-items: center; font-size: 13px; color: var(--muted); margin-top: 4px; flex-wrap: wrap; }
+.bar { width: 90px; height: 6px; background: var(--panel2); border-radius: 3px; overflow: hidden; display: inline-block; vertical-align: middle; margin: 0 4px; }
+.bar i { display: block; height: 100%; }
+.detail { margin-top: 12px; display: flex; gap: 18px; flex-wrap: wrap; cursor: auto; }
+.board { display: grid; gap: 2px; background: var(--line); padding: 2px; border-radius: 6px; align-self: flex-start; }
+.board div { width: 24px; height: 24px; background: var(--panel2); display: grid; place-items: center; font-weight: 700; font-size: 14px; }
+.board .sA { background: #1f2740; } .board .sB { background: #3a1f28; } .board .st { background: #3a3320; }
+.board .tA, .board .tB, .board .tN { background: var(--tile); color: var(--tile-ink); }
+.board .tA { box-shadow: inset 0 -3px 0 var(--blu); } .board .tB { box-shadow: inset 0 -3px 0 var(--rosso); }
+.info { flex: 1; min-width: 240px; font-size: 14px; display: grid; gap: 6px; align-content: start; }
+.hand { letter-spacing: 3px; font-weight: 700; }
+a { color: var(--oro); }
+.empty { padding: 20px; text-align: center; }
+</style>
+</head>
+<body>
+<main id="app"></main>
+<script src="/magicdesk.js"></script>
+</body>
+</html>

@@ -69,7 +69,10 @@ const Q = {
   setState: db.prepare("UPDATE games SET state = ? WHERE id = ?"),
   addSub: db.prepare("INSERT OR REPLACE INTO subs (endpoint, player, json, created) VALUES (?, ?, ?, ?)"),
   delSub: db.prepare("DELETE FROM subs WHERE endpoint = ?"),
-  subsOf: db.prepare("SELECT * FROM subs WHERE player = ?")
+  subsOf: db.prepare("SELECT * FROM subs WHERE player = ?"),
+  adminGames: db.prepare("SELECT id, state, created, updated FROM games WHERE json_extract(state, '$.winner') IS NULL OR updated >= ? ORDER BY updated DESC"),
+  adminPlayers: db.prepare("SELECT COUNT(*) AS n, SUM(created >= ?) AS nuovi FROM players"),
+  adminSubs: db.prepare("SELECT COUNT(DISTINCT player) AS n FROM subs")
 };
 
 // ---------- notifiche push (chiavi VAPID create al primo avvio) ----------
@@ -78,6 +81,14 @@ let vapid;
 try { vapid = JSON.parse(fs.readFileSync(vapidFile, "utf8")); }
 catch (e) { vapid = webpush.generateVAPIDKeys(); fs.writeFileSync(vapidFile, JSON.stringify(vapid), { mode: 0o600 }); }
 webpush.setVapidDetails(process.env.VAPID_SUBJECT || (SITE.startsWith("https:") ? SITE : "mailto:grimorio@example.invalid"), vapid.publicKey, vapid.privateKey);
+
+// ---------- chiave della dashboard di amministrazione (/magicdesk), creata al primo avvio ----------
+// si legge sulla VPS con: sudo cat /var/lib/grimorio/admin.key   (per cambiarla: cancella il file e riavvia)
+const adminFile = path.join(DATA, "admin.key");
+let adminKey;
+try { adminKey = fs.readFileSync(adminFile, "utf8").trim(); } catch (e) {}
+if (!/^[a-f0-9]{32,}$/.test(adminKey || "")) { adminKey = crypto.randomBytes(24).toString("hex"); fs.writeFileSync(adminFile, adminKey + "\n", { mode: 0o600 }); }
+const adminHash = Buffer.from(crypto.createHash("sha256").update(adminKey).digest("hex"));
 
 // ---------- limiti contro gli abusi ----------
 const LIMITS = {
@@ -371,6 +382,7 @@ function securityHeaders(req) {
     "Cross-Origin-Opener-Policy": "same-origin"
   };
   if (SITE.startsWith("https:")) h["Strict-Transport-Security"] = "max-age=15552000";
+  if (/^\/(api\/)?magicdesk/.test(req.url || "")) h["X-Robots-Tag"] = "noindex, nofollow";
   return h;
 }
 function sendJson(res, status, obj) {
@@ -407,12 +419,57 @@ function clientIp(req) {
   return direct;
 }
 
+// ---------- dashboard di amministrazione ----------
+// chiave nell'intestazione X-Admin-Key; dopo 10 chiavi sbagliate in un'ora quell'indirizzo IP resta fuori fino allo scadere dell'ora
+function adminCheck(req) {
+  const k = "adminfail:" + clientIp(req), c = counters.get(k);
+  if (c && c.reset > Date.now() && c.n >= 10) throw fail(429, "Troppi tentativi: riprova più tardi.");
+  const given = String(req.headers["x-admin-key"] || "").trim().slice(0, 200);
+  const h = Buffer.from(sha(given));
+  if (!given || h.length !== adminHash.length || !crypto.timingSafeEqual(h, adminHash)) { hit(k, 10, 3600e3); throw fail(403, "Chiave di amministrazione non valida."); }
+}
+// tutte le partite non finite e quelle finite negli ultimi 7 giorni, con lo stato completo (mani comprese)
+function adminOverview() {
+  const now = Date.now(), day = 86400e3;
+  const online = pid => !!pid && socketsOf.has(pid);
+  const games = [];
+  for (const row of Q.adminGames.all(now - 7 * day)) {
+    let s; try { s = JSON.parse(row.state); } catch (e) { continue; }
+    const cfg = s.cfg || BASE_RULES, A = s.seats.A, B = s.seats.B;
+    const seat = t => t ? { nome: t.nome, id: t.cpu ? null : t.tok, cpu: !!t.cpu, online: !t.cpu && online(t.tok) } : null;
+    const ultima = s.log && s.log.length ? s.log[s.log.length - 1] : null;
+    games.push({
+      id: row.id, created: row.created, updated: row.updated,
+      stato: s.winner ? "finita" : !B ? "attesa" : "corso",
+      tipo: B && B.cpu ? "computer" : A && B && A.tok === B.tok ? "solo" : "persone",
+      livello: B && B.cpu ? (B.livello || "normale") : null,
+      A: seat(A), B: seat(B), turn: s.turn, moveNo: s.moveNo, winner: s.winner || null,
+      hp: s.hp, hpMax: cfg.hp, regole: cfg.scudo ? "semplificate" : "classiche", dizionari: cfg.dizionari || ["it"],
+      deadline: s.deadline || null, timeouts: s.timeouts || null, ultima: ultima ? ultima.k : null,
+      rows: 6 + (cfg.mid || 5), cols: 11, staffa: 3 + Math.floor((cfg.mid || 5) / 2),
+      tiles: s.tiles, hands: s.hands, bag: (s.bag || []).length,
+      parole: Object.values(s.words || {}).map(w => ({ t: w.text, o: w.o, cons: !!w.consacrata }))
+    });
+  }
+  const p = Q.adminPlayers.get(now - 7 * day);
+  return {
+    now, games,
+    giocatori: { totali: p.n || 0, nuovi7g: p.nuovi || 0, connessi: socketsOf.size, conNotifiche: Q.adminSubs.get().n || 0 },
+    computer: { coda: cpuQueue.length }
+  };
+}
+
 async function api(req, res, parts) {
   if (!hit("api:" + clientIp(req), LIMITS.apiPerIpPerMin, 60e3)) throw fail(429, "Troppe richieste: rallenta un attimo e riprova.");
   const method = req.method, me = authReq(req), L = linguaReq(req);
   if (me && me.lingua !== L) { Q.setLingua.run(L, me.id); me.lingua = L; }
   const needMe = () => { if (!me) throw fail(401, "Accesso non valido: ricarica la pagina."); return me; };
 
+  if (parts[0] === "magicdesk") {
+    adminCheck(req);
+    if (parts[1] === "overview" && parts.length === 2 && method === "GET") return sendJson(res, 200, adminOverview());
+    throw fail(404, "Indirizzo sconosciuto.");
+  }
   if (parts[0] === "players" && method === "POST" && parts.length === 1) {
     const now = Date.now();
     if (!hit("signup:" + clientIp(req), LIMITS.signupsPerIpPerHour, 3600e3)) throw fail(429, "Troppe registrazioni da questa rete: riprova più tardi.");
@@ -559,7 +616,7 @@ const server = http.createServer(async (req, res) => {
   try {
     if (url.pathname.startsWith("/api/")) return await api(req, res, url.pathname.slice(5).split("/").filter(Boolean));
     if (req.method !== "GET" && req.method !== "HEAD") { res.writeHead(405); return res.end(); }
-    serveStatic(req, res, url.pathname);
+    serveStatic(req, res, url.pathname === "/magicdesk" ? "/magicdesk.html" : url.pathname);
   } catch (e) {
     if (!e.status) console.error(e);
     const l = linguaReq(req);

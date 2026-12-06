@@ -89,6 +89,14 @@ e aggiungi la riga:
 
 Il file `/var/lib/grimorio/vapid.json` contiene le chiavi delle notifiche: il backup lo copia insieme alle partite. Se lo perdi, i giocatori dovranno riattivare le notifiche.
 
+## Dashboard di amministrazione
+
+All'indirizzo `/magicdesk` (per esempio `https://grimorio.tecnogenitori.com/magicdesk`) c'è una pagina che mostra le partite in corso, quelle in attesa dello sfidante e quelle finite negli ultimi 7 giorni, con i giocatori collegati, i PV, il tabellone e le mani. Chiede una chiave, che il server crea da solo al primo avvio; per leggerla:
+```
+sudo cat /var/lib/grimorio/admin.key
+```
+La chiave resta salvata nel browser dove la inserisci («Esci» la cancella). Dopo 10 chiavi sbagliate in un'ora quell'indirizzo IP resta bloccato fino allo scadere dell'ora. Per cambiarla: `sudo rm /var/lib/grimorio/admin.key && sudo systemctl restart grimorio`, poi rileggila.
+
 ## Aggiornare Grimorio
 
 Quando ricevi un nuovo pacchetto, copialo ed estrailo come al punto 3, poi:
